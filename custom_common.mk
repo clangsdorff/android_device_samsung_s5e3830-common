@@ -11,3 +11,6 @@ TARGET_SUPPORTS_QUICK_TAP := false
 # Inherit some common PixelOS stuff
 $(call inherit-product, $(SRC_TARGET_DIR)/product/generic_system.mk)
 $(call inherit-product, vendor/custom/config/common_full_phone.mk)
+
+# Release config, outside release/ so other products in the tree do not load it
+PRODUCT_RELEASE_CONFIG_MAPS += device/samsung/s5e3830-common/release_config/release_config_map.textproto
