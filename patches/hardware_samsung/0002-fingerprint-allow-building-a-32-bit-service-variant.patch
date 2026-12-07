@@ -1,7 +1,7 @@
 From 10ba231c98da3275076770ced02202272b0aab55 Mon Sep 17 00:00:00 2001
 From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
 Date: Mon, 16 Nov 2026 14:17:48 +0300
-Subject: [PATCH 3/4] fingerprint: allow building a 32-bit service variant
+Subject: [PATCH 2/3] fingerprint: allow building a 32-bit service variant
 
 older devices ship 32-bit only libbauthserver.so, so a 64-bit hal
 process fails dlopen and segfaults when calling LegacyHAL::request.

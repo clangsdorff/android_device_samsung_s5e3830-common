@@ -1,7 +1,7 @@
-From c0b37c7633ea4b2fba965003999476b9ff7c9ed5 Mon Sep 17 00:00:00 2001
+From 89bd7e021e6bde1a46a8abacfd6028fb1fdadad4 Mon Sep 17 00:00:00 2001
 From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
 Date: Wed, 18 Nov 2026 12:42:09 +0300
-Subject: [PATCH 4/5] SystemUI: allow disabling software rounded corner
+Subject: [PATCH 1/2] SystemUI: allow disabling software rounded corner
  overlays
 
 displays with physical rounded corners still need non-zero
@@ -14,18 +14,18 @@ add config_drawRoundedCornerOverlay so devices can keep the framework
 corner radii for layout and animations while skipping the software
 corner overlay windows.
 ---
- packages/SystemUI/res/values/lineage_config.xml             | 3 +++
+ packages/SystemUI/res/values/custom_config.xml              | 3 +++
  .../com/android/systemui/decor/RoundedCornerResDelegate.kt  | 6 ++++++
  2 files changed, 9 insertions(+)
 
-diff --git a/packages/SystemUI/res/values/lineage_config.xml b/packages/SystemUI/res/values/lineage_config.xml
-index 39a6955a0fc9..c4964009794b 100644
---- a/packages/SystemUI/res/values/lineage_config.xml
-+++ b/packages/SystemUI/res/values/lineage_config.xml
-@@ -79,4 +79,7 @@
+diff --git a/packages/SystemUI/res/values/custom_config.xml b/packages/SystemUI/res/values/custom_config.xml
+index ccb178f5d782..b55e73302a86 100644
+--- a/packages/SystemUI/res/values/custom_config.xml
++++ b/packages/SystemUI/res/values/custom_config.xml
+@@ -76,4 +76,7 @@
  
-     <!-- Whether to force notifications to take up the full width of the screen in landscape -->
-     <bool name="config_fullWidthNotificationsInLandscape">false</bool>
+     <!-- Whether to play turbulence noise after clicking the play button -->
+     <bool name="config_turbulenceNoise">true</bool>
 +
 +    <!-- Whether ScreenDecorations draws software rounded corner overlays -->
 +    <bool name="config_drawRoundedCornerOverlay">true</bool>
@@ -48,5 +48,5 @@ index 0314b0fe2ca3..9720ffc52e3f 100644
  
          val hasDefaultRadius = RoundedCorners.getRoundedCornerRadius(res, displayUniqueId) > 0
 -- 
-2.43.0
+2.56.0
 

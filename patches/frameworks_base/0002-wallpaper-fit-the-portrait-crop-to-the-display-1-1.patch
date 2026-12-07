@@ -1,7 +1,7 @@
-From 47e20dd8eef689c6343f396f9811c0e80a4d192b Mon Sep 17 00:00:00 2001
+From b19f5c90a88f61094c01bda0a29453ca0e702f27 Mon Sep 17 00:00:00 2001
 From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
 Date: Sun, 29 Nov 2026 16:14:56 +0300
-Subject: [PATCH 5/5] wallpaper: fit the portrait crop to the display 1:1
+Subject: [PATCH 2/2] wallpaper: fit the portrait crop to the display 1:1
 
 the exynos 850 dpu can't scale layers, so a wallpaper that needs a
 crop zoom always falls back to gpu composition on the home screen.
@@ -12,15 +12,15 @@ take the sample size from the portrait crop, allow upscaling small
 images and keep the crop a few pixels larger than the display, then
 snap the remaining sub-percent zoom in the wallpaper controller to 1.
 ---
- .../server/wallpaper/WallpaperCropper.java    | 44 +++++++++++++------
+ .../server/wallpaper/WallpaperCropper.java    | 43 +++++++++++++------
  .../server/wm/WallpaperController.java        |  4 +-
- 2 files changed, 33 insertions(+), 15 deletions(-)
+ 2 files changed, 32 insertions(+), 15 deletions(-)
 
 diff --git a/services/core/java/com/android/server/wallpaper/WallpaperCropper.java b/services/core/java/com/android/server/wallpaper/WallpaperCropper.java
-index 7e94614058ef..54bf0d7fd55a 100644
+index 77b814b2bcdd..855c3cd1ad63 100644
 --- a/services/core/java/com/android/server/wallpaper/WallpaperCropper.java
 +++ b/services/core/java/com/android/server/wallpaper/WallpaperCropper.java
-@@ -659,18 +659,29 @@ public class WallpaperCropper {
+@@ -654,18 +654,29 @@ public class WallpaperCropper {
                      || cropHint.width() > GLHelper.getMaxTextureSize();
  
              float sampleSize = Float.MAX_VALUE;
@@ -60,17 +60,16 @@ index 7e94614058ef..54bf0d7fd55a 100644
 +                    sampleSize = Math.min(sampleSize, sampleSizeForThisOrientation);
 +                }
              }
-             // If the total crop has more width or height than either the max texture size,
-             // twice the largest display dimension, or the largest useful runtime zoomed
-@@ -682,8 +693,13 @@ public class WallpaperCropper {
+             // If the total crop has more width or height than either the max texture size
+             // or twice the largest display dimension, downsample the image
+@@ -675,8 +686,12 @@ public class WallpaperCropper {
+             float minimumSampleSize = Math.max(1f, Math.max(
                      (float) cropHint.height() / maxCropSize,
-                     (float) cropHint.width() / maxCropSize));
-             float runtimeSampleSize = getMaxZoomCropSampleSize(cropHint);
--            sampleSize = Math.max(sampleSize, Math.max(minimumSampleSize, runtimeSampleSize));
+                     (float) cropHint.width()) / maxCropSize);
+-            sampleSize = Math.max(sampleSize, minimumSampleSize);
 -            needScale = sampleSize > 1f;
-+            float maxSampleSize = Math.max(minimumSampleSize, runtimeSampleSize);
-+            if (maxSampleSize > 1f) {
-+                sampleSize = Math.max(sampleSize, maxSampleSize);
++            if (minimumSampleSize > 1f) {
++                sampleSize = Math.max(sampleSize, minimumSampleSize);
 +            }
 +            // a few pixels larger than the display, rounding must not leave it smaller
 +            if (fitPortrait) sampleSize *= 0.999f;

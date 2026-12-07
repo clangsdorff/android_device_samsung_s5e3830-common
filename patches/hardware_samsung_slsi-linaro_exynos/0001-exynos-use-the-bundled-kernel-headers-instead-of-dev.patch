@@ -1,7 +1,7 @@
 From fde3866f89146bcce1046a39098d9f12cd8a1581 Mon Sep 17 00:00:00 2001
 From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
 Date: Sun, 29 Nov 2026 16:52:22 +0000
-Subject: [PATCH 3/3] exynos: use the bundled kernel headers instead of
+Subject: [PATCH 1/1] exynos: use the bundled kernel headers instead of
  device_kernel_headers
 
 inline kernel builds swap device_kernel_headers for the raw headers

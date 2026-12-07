@@ -1,7 +1,7 @@
 From 9e40480634adf8119fab0747e9da7598ff3fac14 Mon Sep 17 00:00:00 2001
 From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
 Date: Sun, 29 Nov 2026 16:52:22 +0000
-Subject: [PATCH] libhwc2.1: use the bundled exynos kernel headers
+Subject: [PATCH 1/1] libhwc2.1: use the bundled exynos kernel headers
 
 inline kernel builds swap device_kernel_headers for the raw headers
 generated from the kernel source, which redefine sched_param and lack
