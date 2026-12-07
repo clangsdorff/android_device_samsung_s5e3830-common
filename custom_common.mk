@@ -14,6 +14,3 @@ $(call inherit-product, vendor/custom/config/common_full_phone.mk)
 
 # generic_system.mk selects google mainline prebuilts that are not in the tree
 PRODUCT_BUILD_IGNORE_APEX_CONTRIBUTION_CONTENTS := true
-
-# Release config, outside release/ so other products in the tree do not load it
-PRODUCT_RELEASE_CONFIG_MAPS += device/samsung/s5e3830-common/release_config/release_config_map.textproto
