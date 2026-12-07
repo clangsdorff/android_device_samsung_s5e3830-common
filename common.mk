@@ -231,15 +231,11 @@ PRODUCT_PACKAGES += \
     ContactsOverlay \
     FrameworkResOverlay \
     LineageSDKOverlay \
-    NavigationBarNoHintOverlay \
     SettingsOverlay \
     SystemUIOverlay \
     TelephonyOverlay \
     UpdaterOverlay \
     WifiOverlay
-
-PRODUCT_COPY_FILES += \
-    $(COMMON_PATH)/configs/sysconfig/preinstalled-packages-navbar-nohint.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/sysconfig/preinstalled-packages-navbar-nohint.xml
 
 # Permissions
 PRODUCT_COPY_FILES += \
