@@ -3,6 +3,8 @@
 set -e
 top=$(cd "$(dirname "$0")/../../../.." && pwd)
 dir=$(cd "$(dirname "$0")" && pwd)
+# unused here and need the lineage-sdk, which pixelos does not ship
+touch "$top"/hardware/samsung/packages/{AdvancedDisplay,Doze}/.find-ignore
 for p in "$dir"/*/; do
     proj=$(basename "$p" | tr _ / | sed 's|samsung/slsi|samsung_slsi|; s|scsc/wifibt/wpa/supplicant/lib|scsc_wifibt/wpa_supplicant_lib|')
     for f in "$p"*.patch; do

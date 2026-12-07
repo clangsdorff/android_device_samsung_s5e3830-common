@@ -154,8 +154,3 @@ BOARD_HOSTAPD_DRIVER := NL80211
 BOARD_HOSTAPD_PRIVATE_LIB := lib_driver_cmd_slsi
 WIFI_HAL_INTERFACE_COMBINATIONS := {{{STA}, 1}, {{AP}, 1}, {{P2P}, 1}}
 WIFI_HIDL_FEATURE_DUAL_INTERFACE := true
-
-# GApps
-ifneq ($(wildcard vendor/gapps/arm64/arm64-vendor.mk),)
-PRODUCT_COPY_FILES := $(filter-out vendor/addons/%gms_fsverity_cert.der,$(PRODUCT_COPY_FILES))
-endif
