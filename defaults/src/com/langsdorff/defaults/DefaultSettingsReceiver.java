@@ -1,4 +1,4 @@
-package com.android.attention;
+package com.langsdorff.defaults;
 
 import android.content.BroadcastReceiver;
 import android.content.ContentResolver;
@@ -10,10 +10,7 @@ import android.provider.Settings;
 public class DefaultSettingsReceiver extends BroadcastReceiver {
     private static final String PREFS_NAME = "default_settings";
     private static final String KEY_SEEDED = "defaults_seeded";
-    private static final String[] KEYS = {
-        "adaptive_sleep",
-        "system_navigation_keys_enabled",
-    };
+    private static final String KEY_SWIPE = "system_navigation_keys_enabled";
 
     @Override
     public void onReceive(Context context, Intent intent) {
@@ -27,10 +24,8 @@ public class DefaultSettingsReceiver extends BroadcastReceiver {
         }
 
         ContentResolver cr = context.getContentResolver();
-        for (String key : KEYS) {
-            if (Settings.Secure.getString(cr, key) == null) {
-                Settings.Secure.putInt(cr, key, 1);
-            }
+        if (Settings.Secure.getString(cr, KEY_SWIPE) == null) {
+            Settings.Secure.putInt(cr, KEY_SWIPE, 1);
         }
         prefs.edit().putBoolean(KEY_SEEDED, true).apply();
     }

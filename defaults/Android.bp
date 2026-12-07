@@ -4,7 +4,7 @@
 //
 
 android_app {
-    name: "ScreenAttention",
+    name: "S5e3830Defaults",
     srcs: ["src/**/*.java"],
     manifest: "AndroidManifest.xml",
     sdk_version: "system_current",
@@ -12,15 +12,15 @@ android_app {
     privileged: true,
     system_ext_specific: true,
     overrides: ["DeviceDiagnostics"],
-    required: ["privapp-permissions-com.android.attention.xml"],
+    required: ["privapp-permissions-com.langsdorff.defaults.xml"],
     optimize: {
         enabled: true,
     },
 }
 
 prebuilt_etc {
-    name: "privapp-permissions-com.android.attention.xml",
-    src: "privapp-permissions-com.android.attention.xml",
+    name: "privapp-permissions-com.langsdorff.defaults.xml",
+    src: "privapp-permissions-com.langsdorff.defaults.xml",
     sub_dir: "permissions",
     system_ext_specific: true,
 }

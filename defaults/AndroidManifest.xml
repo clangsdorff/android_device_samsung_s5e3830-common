@@ -1,24 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.android.attention">
+    package="com.langsdorff.defaults">
 
-    <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-    <uses-permission android:name="android.permission.UPDATE_DEVICE_STATS" />
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
 
     <application
-        android:label="Screen attention"
+        android:label="Default settings"
         android:allowBackup="false">
-
-        <service
-            android:name=".FaceAttentionService"
-            android:exported="true"
-            android:permission="android.permission.BIND_ATTENTION_SERVICE">
-            <intent-filter>
-                <action android:name="android.service.attention.AttentionService" />
-            </intent-filter>
-        </service>
 
         <receiver
             android:name=".DefaultSettingsReceiver"

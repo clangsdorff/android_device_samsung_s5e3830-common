@@ -42,9 +42,9 @@ PRODUCT_PRODUCT_PROPERTIES += \
 PRODUCT_COPY_FILES += \
     $(COMMON_PATH)/configs/display/display_port_0.xml:$(TARGET_COPY_OUT_VENDOR)/etc/displayconfig/display_port_0.xml
 
-# Attention
+# Default settings
 PRODUCT_PACKAGES += \
-    ScreenAttention
+    S5e3830Defaults
 
 # Audio - Effects - Dolby
 PRODUCT_PACKAGES += \

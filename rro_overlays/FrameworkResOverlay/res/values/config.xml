@@ -29,9 +29,7 @@
     <bool name="config_device_vt_available">true</bool>
     <bool name="config_device_wfc_ims_available">true</bool>
     <bool name="config_adaptive_sleep_available">true</bool>
-    <string name="config_defaultAttentionService" translatable="false">com.android.attention/.FaceAttentionService</string>
-    <!-- role holders are exempt from the camera privacy indicator -->
-    <string name="config_systemVisualIntelligence" translatable="false">com.android.attention</string>
+    <string name="config_defaultAttentionService" translatable="false">com.google.android.as/com.google.android.apps.miphone.aiai.attention.service.AiAiAttentionService</string>
 
     <!-- Default list of files pinned by the Pinner Service -->
     <string-array translatable="false" name="config_defaultPinnerServiceFiles">
