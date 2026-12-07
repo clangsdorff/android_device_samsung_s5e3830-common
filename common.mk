@@ -224,13 +224,10 @@ PRODUCT_COPY_FILES += \
 PRODUCT_PACKAGES += \
     ApertureOverlay \
     CarrierSettingsS5e3830Overlay \
-    ContactsOverlay \
     FrameworkResOverlay \
-    LineageSDKOverlay \
     SettingsOverlay \
     SystemUIOverlay \
     TelephonyOverlay \
-    UpdaterOverlay \
     WifiOverlay
 
 # Permissions
@@ -298,9 +295,6 @@ PRODUCT_PACKAGES += \
 
 # OTA
 AB_OTA_UPDATER := false
-
-PRODUCT_SYSTEM_EXT_PROPERTIES += \
-    lineage.updater.uri=https://raw.githubusercontent.com/clangsdorff/ota/main/{device}/{incr}.json
 
 # Partitions
 PRODUCT_USE_DYNAMIC_PARTITIONS := true
