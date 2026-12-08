@@ -76,7 +76,6 @@ $(call soong_config_set,exynos_hwc,libhdr_header_version,exynos9630)
 $(call soong_config_set,exynos_hwc,MINIMUM_DISPLAY_BRIGHTNESS,1)
 
 # Display
-NUM_FRAMEBUFFER_SURFACE_BUFFERS := 3
 TARGET_SCREEN_DENSITY := 450
 
 # Dexpreopt
