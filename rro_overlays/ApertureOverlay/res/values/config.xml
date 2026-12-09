@@ -17,4 +17,6 @@
     <string-array name="config_macroCameraIds">
         <item>54</item>
     </string-array>
+
+    <bool name="config_enableSamsungCameraModes">true</bool>
 </resources>
