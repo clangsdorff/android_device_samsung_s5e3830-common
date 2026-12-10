@@ -78,7 +78,6 @@ ro.surface_flinger.use_color_management=false
 ro.surface_flinger.has_wide_color_display=false
 ro.surface_flinger.has_HDR_display=false
 ro.surface_flinger.max_frame_buffer_acquired_buffers=3
-ro.surface_flinger.min_acquired_buffers=2
 debug.sf.enable_adpf_cpu_hint=true
 debug.hwui.use_hint_manager=true
 debug.sf.use_phase_offsets_as_durations=1
