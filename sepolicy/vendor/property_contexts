@@ -20,6 +20,3 @@ ro.security.cass.feature                        u:object_r:vendor_samsung_build_
 
 # thermal
 vendor.disable.thermalhal.control               u:object_r:vendor_thermal_prop:s0
-
-# surfaceflinger
-ro.surface_flinger.min_acquired_buffers         u:object_r:surfaceflinger_prop:s0 exact int
