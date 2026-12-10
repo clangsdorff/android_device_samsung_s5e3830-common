@@ -149,8 +149,10 @@ PRODUCT_VENDOR_PROPERTIES += \
     ro.vendor.fingerprint.supports_gestures=true
 
 # Gatekeeper
+ifneq ($(TARGET_USES_KEYMASTER_HIDL),true)
 PRODUCT_PACKAGES += \
     android.hardware.gatekeeper-service.teegris
+endif
 
 # GNSS
 PRODUCT_PACKAGES += \
