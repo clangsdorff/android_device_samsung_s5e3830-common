@@ -37,17 +37,18 @@ $(call inherit-product, $(SRC_TARGET_DIR)/product/emulated_storage.mk)
 # IMS
 $(call inherit-product, hardware/lineage/generic-ims/ims.mk)
 
-# LineageOS
+# Custom ROM
 TARGET_EXCLUDE_ADB_ROOT := true
 TARGET_EXCLUDES_AUDIOFX := true
-TARGET_EXCLUDE_LOS_EXTRA_CLI_UTILS := true
-TARGET_SKIP_BACKUPTOOL := true
+TARGET_DISABLE_MATLOG := true
+TARGET_FACE_UNLOCK_SUPPORTED := true
+TARGET_SUPPORTS_QUICK_TAP := false
 
 $(call inherit-product, $(SRC_TARGET_DIR)/product/generic_system.mk)
-$(call inherit-product, vendor/lineage/config/common_full_phone.mk)
+$(call inherit-product, vendor/custom/config/common_full_phone.mk)
 
-# GApps
-$(call inherit-product-if-exists, vendor/gapps/arm64/arm64-vendor.mk)
+# generic_system.mk selects google mainline prebuilts that are not in the tree
+PRODUCT_BUILD_IGNORE_APEX_CONTRIBUTION_CONTENTS := true
 
 # Product identity
 PRODUCT_BRAND := samsung
@@ -205,7 +206,6 @@ PRODUCT_PACKAGES += \
     CarrierSettingsS5e3830Overlay \
     FrameworkResOverlay \
     LauncherOverlay \
-    LineageSDKOverlay \
     SettingsOverlay \
     SystemUIOverlay \
     TelephonyOverlay \
