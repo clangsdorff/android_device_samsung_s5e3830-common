@@ -1,0 +1,39 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Sun, 20 Dec 2026 01:35:00 +0300
+Subject: [PATCH 1/1] sepolicy: label pocket service
+
+PocketService publishes the "pocket" binder service from system_server
+during boot. without a service_contexts entry it falls back to
+default_android_service, SELinux denies add, and system_server crashes
+in a bootloop.
+
+mark pocket_service as system_server_service so system_server can add
+and find it, and system_api_service so SystemUI (platform_app) can
+find it.
+
+Assisted-by: LLM
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+---
+ common/private/service.te       | 1 +
+ common/private/service_contexts | 1 +
+ 2 files changed, 2 insertions(+)
+
+diff --git a/common/private/service.te b/common/private/service.te
+--- a/common/private/service.te
++++ b/common/private/service.te
+@@ -2,3 +2,4 @@
+ type lineage_accessories_service, system_api_service, system_server_service, service_manager_type;
+ type lineage_hardware_service, system_api_service, system_server_service, service_manager_type;
++type pocket_service, system_api_service, system_server_service, service_manager_type;
+ type lineage_health_interface_service, system_api_service, system_server_service, service_manager_type;
+diff --git a/common/private/service_contexts b/common/private/service_contexts
+--- a/common/private/service_contexts
++++ b/common/private/service_contexts
+@@ -6,3 +6,4 @@
+ lineagesensitivephone                     u:object_r:lineage_sensitive_phone_numbers_service:s0
+ lineagetrust                              u:object_r:lineage_trust_service:s0
++pocket                                    u:object_r:pocket_service:s0
+ profile                                   u:object_r:lineage_profile_service:s0
+-- 
+2.43.0
