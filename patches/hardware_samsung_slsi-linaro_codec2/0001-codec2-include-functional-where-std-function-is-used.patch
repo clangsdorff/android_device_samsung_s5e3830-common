@@ -1,0 +1,69 @@
+From 33be94d11bf48a3f6653c1e04ff72edfc3c2008e Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Sat, 19 Dec 2026 21:21:49 +0000
+Subject: [PATCH] codec2: include <functional> where std::function is used
+
+With clang-r596125 and gnu++23, libc++ headers no longer transitively
+include <functional>, breaking compilation of headers that use
+std::function directly.
+
+Assisted-by: LLM
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+---
+ c2component/Exynos_C2_FilterParamCnv.h | 1 +
+ osal/ExynosC2Buffer.h                  | 1 +
+ osal/ExynosETC.h                       | 1 +
+ osal/ExynosParam.h                     | 1 +
+ 4 files changed, 4 insertions(+)
+
+diff --git a/c2component/Exynos_C2_FilterParamCnv.h b/c2component/Exynos_C2_FilterParamCnv.h
+index a621892..7bd8ce2 100644
+--- a/c2component/Exynos_C2_FilterParamCnv.h
++++ b/c2component/Exynos_C2_FilterParamCnv.h
+@@ -17,6 +17,7 @@
+ #ifndef EXYNOS_C2_FILTER_CNV_H
+ #define EXYNOS_C2_FILTER_CNV_H
+ 
++#include <functional>
+ #include <list>
+ #include <memory>
+ 
+diff --git a/osal/ExynosC2Buffer.h b/osal/ExynosC2Buffer.h
+index c7545a8..dd499d9 100644
+--- a/osal/ExynosC2Buffer.h
++++ b/osal/ExynosC2Buffer.h
+@@ -17,6 +17,7 @@
+ #ifndef EXYNOS_BUFFER_H
+ #define EXYNOS_BUFFER_H
+ 
++#include <functional>
+ #include <thread>
+ #include <sstream>
+ #include <sys/mman.h>
+diff --git a/osal/ExynosETC.h b/osal/ExynosETC.h
+index c8fcf77..eb4bc8c 100644
+--- a/osal/ExynosETC.h
++++ b/osal/ExynosETC.h
+@@ -17,6 +17,7 @@
+ #ifndef EXYNOS_ETC_H
+ #define EXYNOS_ETC_H
+ 
++#include <functional>
+ #include <string>
+ #include <memory>
+ #include <utility>
+diff --git a/osal/ExynosParam.h b/osal/ExynosParam.h
+index 5d12b35..d4a886d 100644
+--- a/osal/ExynosParam.h
++++ b/osal/ExynosParam.h
+@@ -17,6 +17,7 @@
+ #ifndef EXYNOS_PARAM_H
+ #define EXYNOS_PARAM_H
+ 
++#include <functional>
+ #include <string>
+ #include <memory>
+ #include <map>
+-- 
+2.43.0
+

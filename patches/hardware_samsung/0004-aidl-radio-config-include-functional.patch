@@ -1,0 +1,30 @@
+From d601f576fb84dbf9b32dfbe44824e81a602945cf Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Sat, 19 Dec 2026 21:22:51 +0000
+Subject: [PATCH] aidl: radio: config: include <functional>
+
+With clang-r596125 and gnu++23, libc++ headers no longer transitively
+include <functional>, while RadioConfig.h uses std::function directly.
+
+Assisted-by: LLM
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+---
+ aidl/radio/config/RadioConfig.h | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/aidl/radio/config/RadioConfig.h b/aidl/radio/config/RadioConfig.h
+index 9ef9bd3..d499141 100644
+--- a/aidl/radio/config/RadioConfig.h
++++ b/aidl/radio/config/RadioConfig.h
+@@ -7,6 +7,8 @@
+ 
+ #include <aidl/android/hardware/radio/config/BnRadioConfig.h>
+ 
++#include <functional>
++
+ #include "RadioSlot.h"
+ #include "common.h"
+ 
+-- 
+2.43.0
+

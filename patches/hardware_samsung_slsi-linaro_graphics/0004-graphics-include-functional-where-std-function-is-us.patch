@@ -1,0 +1,95 @@
+From ca8a35173aa9fee5a438a3c4f88fec89c0347cfa Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Sat, 19 Dec 2026 21:21:49 +0000
+Subject: [PATCH] graphics: include <functional> where std::function is used
+
+With clang-r596125 and gnu++23, libc++ headers no longer transitively
+include <functional>, breaking compilation of headers that use
+std::function directly.
+
+Assisted-by: LLM
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+---
+ base/hwc3/ComposerClient.h                           | 1 +
+ base/hwc3/include/IResourceManager.h                 | 1 +
+ base/libhwc2.1/display/ExynosDrmFramebufferManager.h | 1 +
+ base/libhwc2.1/resources/ExynosMPP.h                 | 1 +
+ base/libhwc2.1/utils/ExynosHWCHelper.h               | 1 +
+ base/libhwc2.1/utils/OneShotTimer.h                  | 1 +
+ 6 files changed, 6 insertions(+)
+
+diff --git a/base/hwc3/ComposerClient.h b/base/hwc3/ComposerClient.h
+index b58a86b..005a489 100644
+--- a/base/hwc3/ComposerClient.h
++++ b/base/hwc3/ComposerClient.h
+@@ -17,6 +17,7 @@
+ #pragma once
+ 
+ #include <aidl/android/hardware/graphics/composer3/BnComposerClient.h>
++#include <functional>
+ #include <memory>
+ #include <utils/Mutex.h>
+ 
+diff --git a/base/hwc3/include/IResourceManager.h b/base/hwc3/include/IResourceManager.h
+index 7def129..72d77f2 100644
+--- a/base/hwc3/include/IResourceManager.h
++++ b/base/hwc3/include/IResourceManager.h
+@@ -17,6 +17,7 @@
+ #pragma once
+ 
+ #include <aidlcommonsupport/NativeHandle.h>
++#include <functional>
+ 
+ using AidlNativeHandle = aidl::android::hardware::common::NativeHandle;
+ 
+diff --git a/base/libhwc2.1/display/ExynosDrmFramebufferManager.h b/base/libhwc2.1/display/ExynosDrmFramebufferManager.h
+index 0d91d9a..4d3ec3a 100644
+--- a/base/libhwc2.1/display/ExynosDrmFramebufferManager.h
++++ b/base/libhwc2.1/display/ExynosDrmFramebufferManager.h
+@@ -19,6 +19,7 @@
+ #include <sys/types.h>
+ #include <utils/Condition.h>
+ #include <utils/Mutex.h>
++#include <functional>
+ #include <list>
+ #include <array>
+ #include <thread>
+diff --git a/base/libhwc2.1/resources/ExynosMPP.h b/base/libhwc2.1/resources/ExynosMPP.h
+index a14f2f9..2bf5685 100644
+--- a/base/libhwc2.1/resources/ExynosMPP.h
++++ b/base/libhwc2.1/resources/ExynosMPP.h
+@@ -27,6 +27,7 @@
+ #include <utils/String8.h>
+ #include <utils/List.h>
+ #include <utils/Vector.h>
++#include <functional>
+ #include <map>
+ #include <hardware/exynos/acryl.h>
+ #include <map>
+diff --git a/base/libhwc2.1/utils/ExynosHWCHelper.h b/base/libhwc2.1/utils/ExynosHWCHelper.h
+index a551b9f..0efd3cb 100644
+--- a/base/libhwc2.1/utils/ExynosHWCHelper.h
++++ b/base/libhwc2.1/utils/ExynosHWCHelper.h
+@@ -17,6 +17,7 @@
+ #define _EXYNOSHWCHELPER_H
+ 
+ #include <array>
++#include <functional>
+ #include <utils/String8.h>
+ #include <hardware/hwcomposer2.h>
+ #include <map>
+diff --git a/base/libhwc2.1/utils/OneShotTimer.h b/base/libhwc2.1/utils/OneShotTimer.h
+index 4bdd241..d86c9d7 100644
+--- a/base/libhwc2.1/utils/OneShotTimer.h
++++ b/base/libhwc2.1/utils/OneShotTimer.h
+@@ -20,6 +20,7 @@
+ #include <android-base/thread_annotations.h>
+ #include <semaphore.h>
+ #include <chrono>
++#include <functional>
+ #include <condition_variable>
+ #include <thread>
+ #include <atomic>
+-- 
+2.43.0
+
