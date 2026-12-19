@@ -1,4 +1,4 @@
-From 7abecdb712e19b8fcf43c1d71d8d98e86fd41ee8 Mon Sep 17 00:00:00 2001
+From 0de331f0f93604c260a5ab4cf7125f6bf7701371 Mon Sep 17 00:00:00 2001
 From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
 Date: Fri, 11 Dec 2026 19:44:27 +0000
 Subject: [PATCH 1/2] base: port the crdroid pocket lock
@@ -16,14 +16,15 @@ settings enables it.
 prebuilt google apps bake in private framework ids, so what it adds to
 framework-res is prefixed zz_ to sort last and leave those in place.
 
+Assisted-by: LLM
 Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
 ---
  .../android/app/SystemServiceRegistry.java    |  14 +
  core/java/android/content/Context.java        |  10 +
  core/java/android/pocket/IPocketCallback.aidl |  24 +
  core/java/android/pocket/IPocketService.aidl  |  43 +
- core/java/android/pocket/PocketConstants.java |  19 +
- core/java/android/pocket/PocketManager.java   | 238 +++++
+ core/java/android/pocket/PocketConstants.java |  20 +
+ core/java/android/pocket/PocketManager.java   | 239 +++++
  core/java/android/provider/Settings.java      |   8 +
  .../drawable/zz_pocket_mode_illustration.xml  |  19 +
  core/res/res/layout/zz_pocket_lock_view.xml   |  82 ++
@@ -70,7 +71,7 @@ Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
  .../server/policy/PhoneWindowManager.java     | 125 +++
  .../server/policy/pocket/PocketLock.java      | 195 ++++
  .../java/com/android/server/SystemServer.java |  16 +
- 52 files changed, 2414 insertions(+)
+ 52 files changed, 2416 insertions(+)
  create mode 100644 core/java/android/pocket/IPocketCallback.aidl
  create mode 100644 core/java/android/pocket/IPocketService.aidl
  create mode 100644 core/java/android/pocket/PocketConstants.java
@@ -151,7 +152,7 @@ index bfc656d..5a2f57e 100644
                  new CachedServiceFetcher<TvInteractiveAppManager>() {
              @Override
 diff --git a/core/java/android/content/Context.java b/core/java/android/content/Context.java
-index 9bd3a9a..50c3571 100644
+index 9bd3a9a..cb936d7 100644
 --- a/core/java/android/content/Context.java
 +++ b/core/java/android/content/Context.java
 @@ -7035,6 +7035,16 @@ public abstract class Context {
@@ -162,10 +163,10 @@ index 9bd3a9a..50c3571 100644
 +     * Use with {@link #getSystemService} to retrieve a
 +     * {@link android.os.PocketManager} for accessing and listening to device pocket state.
 +     *
-+     * @hide
 +     * @see #getSystemService
 +     * @see android.os.PocketManager
 +     */
++    @Hide
 +    public static final String POCKET_SERVICE = "pocket";
 +
      /**
@@ -254,18 +255,19 @@ index 0000000..7834657
 \ No newline at end of file
 diff --git a/core/java/android/pocket/PocketConstants.java b/core/java/android/pocket/PocketConstants.java
 new file mode 100644
-index 0000000..70aa74a
+index 0000000..1d328e7
 --- /dev/null
 +++ b/core/java/android/pocket/PocketConstants.java
-@@ -0,0 +1,19 @@
+@@ -0,0 +1,20 @@
 +package android.pocket;
++
++import android.annotation.Hide;
 +
 +/**
 + * This class contains global pocket setup constants.
 + * @author Carlo Savignano
-+ * @hide
 + */
-+
++@Hide
 +public class PocketConstants {
 +
 +    public static final boolean DEBUG = false;
@@ -279,10 +281,10 @@ index 0000000..70aa74a
 +}
 diff --git a/core/java/android/pocket/PocketManager.java b/core/java/android/pocket/PocketManager.java
 new file mode 100644
-index 0000000..363e28c
+index 0000000..43d4ab9
 --- /dev/null
 +++ b/core/java/android/pocket/PocketManager.java
-@@ -0,0 +1,238 @@
+@@ -0,0 +1,239 @@
 +/**
 + * Copyright (C) 2016 The ParanoidAndroid Project
 + *
@@ -300,6 +302,7 @@ index 0000000..363e28c
 + */
 +package android.pocket;
 +
++import android.annotation.Hide;
 +import android.content.Context;
 +import android.os.Handler;
 +import android.os.Looper;
@@ -340,8 +343,8 @@ index 0000000..363e28c
 + * }
 + *
 + * @author Carlo Savignano
-+ * @hide
 + */
++@Hide
 +public class PocketManager {
 +
 +    private static final String TAG = PocketManager.class.getSimpleName();
@@ -522,7 +525,7 @@ index 0000000..363e28c
 +
 +}
 diff --git a/core/java/android/provider/Settings.java b/core/java/android/provider/Settings.java
-index 5682d4b..b795c16 100644
+index 5682d4b..c717218 100644
 --- a/core/java/android/provider/Settings.java
 +++ b/core/java/android/provider/Settings.java
 @@ -5508,6 +5508,14 @@ public final class Settings {
@@ -533,8 +536,8 @@ index 5682d4b..b795c16 100644
 +         * Whether allowing pocket service to register sensors and dispatch informations.
 +         *   0 = disabled
 +         *   1 = enabled
-+         * @hide
 +         */
++        @Hide
 +        public static final String POCKET_JUDGE = "pocket_judge";
 +
          /**

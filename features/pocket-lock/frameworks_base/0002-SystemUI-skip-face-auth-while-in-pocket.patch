@@ -8,6 +8,7 @@ face auth keeps running in a pocket, fails and brings the bouncer up.
 skip it while the pocket service reports the device in a pocket, as
 crdroid does.
 
+Assisted-by: LLM
 Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
 ---
  .../SystemUIDeviceEntryFaceAuthInteractor.kt  | 20 ++++++++++++++++++-

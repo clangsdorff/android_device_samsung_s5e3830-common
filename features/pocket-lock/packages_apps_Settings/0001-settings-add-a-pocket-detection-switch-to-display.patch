@@ -6,6 +6,8 @@ Subject: [PATCH] settings: add a pocket detection switch to display
 the pocket service reads pocket_judge from system settings and has no
 ui. add a switch under display, off by default like crdroid, with the
 crdroid strings.
+
+Assisted-by: LLM
 ---
  res/values-ar-rSA/pocket_strings.xml          | 10 +++++
  res/values-az-rAZ/pocket_strings.xml          | 10 +++++
