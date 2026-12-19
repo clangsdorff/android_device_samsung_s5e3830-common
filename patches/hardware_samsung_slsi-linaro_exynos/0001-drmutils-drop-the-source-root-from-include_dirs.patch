@@ -1,0 +1,43 @@
+From 1fda872a88189291d03f44ff07d5fd4b5387ef72 Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Sat, 19 Dec 2026 22:00:46 +0300
+Subject: [PATCH] drmutils: drop the source root from include_dirs
+
+Android 17 QPR2 makes soong reject "." in include_dirs, as it now
+globs every include dir for headers. both drmutils libraries already
+find their own headers through export_include_dirs.
+
+Assisted-by: LLM
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+---
+ gralloc/gralloc4/interfaces/libs/drmutils/Android.bp | 1 -
+ libexynosgraphicbuffer/gralloc3/drmutils/Android.bp  | 1 -
+ 2 files changed, 2 deletions(-)
+
+diff --git a/gralloc/gralloc4/interfaces/libs/drmutils/Android.bp b/gralloc/gralloc4/interfaces/libs/drmutils/Android.bp
+index 9161738..ba648fb 100644
+--- a/gralloc/gralloc4/interfaces/libs/drmutils/Android.bp
++++ b/gralloc/gralloc4/interfaces/libs/drmutils/Android.bp
+@@ -37,7 +37,6 @@ cc_library_static {
+         "libgralloc4_headers_exynos",
+     ],
+     include_dirs: [
+-        ".",
+         "hardware/samsung_slsi-linaro/exynos/include",
+     ],
+     export_include_dirs: [
+diff --git a/libexynosgraphicbuffer/gralloc3/drmutils/Android.bp b/libexynosgraphicbuffer/gralloc3/drmutils/Android.bp
+index 3a07ee3..78ef625 100644
+--- a/libexynosgraphicbuffer/gralloc3/drmutils/Android.bp
++++ b/libexynosgraphicbuffer/gralloc3/drmutils/Android.bp
+@@ -34,7 +34,6 @@ cc_library_static {
+         "//hardware/samsung_slsi-linaro/exynos/gralloc/gralloc3:libgralloc3_headers_exynos",
+     ],
+     include_dirs: [
+-        ".",
+         "hardware/samsung_slsi-linaro/exynos/include",
+     ],
+     export_include_dirs: [
+-- 
+2.56.0
+
