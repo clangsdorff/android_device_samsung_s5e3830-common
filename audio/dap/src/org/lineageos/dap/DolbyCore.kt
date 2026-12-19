@@ -17,13 +17,8 @@
 package org.lineageos.dap
 
 import android.content.Context
-import android.media.AudioManager
-import android.media.AudioPlaybackConfiguration
 import android.media.audiofx.AudioEffect
-import android.os.Handler
-import android.os.Looper
 import android.util.Log
-import android.util.SparseArray
 import androidx.preference.PreferenceManager
 import java.util.UUID
 import org.lineageos.dap.DolbyFragment.Companion.PREF_DOLBY_ENABLE
@@ -51,32 +46,18 @@ object DolbyCore {
     const val PROFILE_GAME_2 = 7
     const val PROFILE_SPACIAL_AUDIO = 8
 
-    private val handler = Handler(Looper.getMainLooper())
-    private val effects = SparseArray<AudioEffect>()
-    private var audioManager: AudioManager? = null
+    private var audioEffect: AudioEffect? = null
     private var enabled = false
     private var profile = PROFILE_AUTO
 
-    private val playbackCallback =
-        object : AudioManager.AudioPlaybackCallback() {
-            override fun onPlaybackConfigChanged(configs: List<AudioPlaybackConfiguration>) {
-                updateSessions(configs)
-            }
-        }
-
-    // stock applies dap as a music stream pre effect on each track session, on the output mix
-    // it sees the volume attenuated signal and the volume leveler pumps
     fun init(context: Context) {
-        if (audioManager != null) return
+        if (audioEffect != null) return
         val sharedPrefs = PreferenceManager.getDefaultSharedPreferences(context)
         enabled = sharedPrefs.getBoolean(PREF_DOLBY_ENABLE, false)
         profile =
             PREF_DOLBY_MODES.entries.firstOrNull { sharedPrefs.getBoolean(it.key, false) }?.value
                 ?: PROFILE_AUTO
-        val am = context.getSystemService(AudioManager::class.java)
-        audioManager = am
-        am.registerAudioPlaybackCallback(playbackCallback, handler)
-        updateSessions(am.activePlaybackConfigurations)
+        updateEffect()
     }
 
     fun getProfile() = profile
@@ -92,52 +73,34 @@ object DolbyCore {
     fun setProfile(profile: Int) {
         if (this.profile == profile) return
         this.profile = profile
-        for (i in 0 until effects.size()) {
-            applyProfile(effects.keyAt(i), effects.valueAt(i))
-        }
+        audioEffect?.let { applyProfile(it) }
     }
 
     fun setEnabled(enabled: Boolean) {
         this.enabled = enabled
-        audioManager?.let { updateSessions(it.activePlaybackConfigurations) }
+        updateEffect()
     }
 
     fun isEnabled() = enabled
 
-    private fun updateSessions(configs: List<AudioPlaybackConfiguration>) {
-        val live = HashSet<Int>()
-        if (enabled) {
-            for (config in configs) {
-                if (config.audioAttributes.volumeControlStream != AudioManager.STREAM_MUSIC) {
-                    continue
-                }
-                if (config.sessionId > 0) {
-                    live.add(config.sessionId)
-                }
-            }
+    // per-session attachment mutes output in all modes (including PROFILE_OFF) on android 17
+    private fun updateEffect() {
+        if (!enabled) {
+            audioEffect?.release()
+            audioEffect = null
+            return
         }
-        for (i in effects.size() - 1 downTo 0) {
-            if (effects.keyAt(i) !in live) {
-                effects.valueAt(i).release()
-                effects.removeAt(i)
-            }
-        }
-        for (session in live) {
-            if (effects.get(session) != null) continue
-            try {
-                val effect =
-                    AudioEffect(AudioEffect.EFFECT_TYPE_NULL, EFFECT_UUID_DAP, Int.MAX_VALUE, session)
-                effects.put(session, effect)
-                applyProfile(session, effect)
-            } catch (e: RuntimeException) {
-                Log.e(TAG, "failed to attach to session $session", e)
-            }
+        if (audioEffect != null) return
+        try {
+            val effect = AudioEffect(AudioEffect.EFFECT_TYPE_NULL, EFFECT_UUID_DAP, 0, 0)
+            audioEffect = effect
+            applyProfile(effect)
+        } catch (e: RuntimeException) {
+            Log.e(TAG, "failed to attach to output mix", e)
         }
     }
 
-    // stock audioflinger order for apps without a dolby callback, sent only on change since
-    // re-sending on a playing stream pops
-    private fun applyProfile(session: Int, effect: AudioEffect) {
+    private fun applyProfile(effect: AudioEffect) {
         try {
             effect.setEnabled(true)
             effect.setParameter(EFFECT_PARAM_EFF_ENAB, 1)
@@ -146,7 +109,7 @@ object DolbyCore {
             effect.setParameter(EFFECT_PARAM_CONTENT_PROC_ENABLE, 1)
             effect.setParameter(EFFECT_PARAM_CONTENT_TYPE, 0)
         } catch (e: RuntimeException) {
-            Log.e(TAG, "failed to apply profile on session $session", e)
+            Log.e(TAG, "failed to apply profile", e)
         }
     }
 }
