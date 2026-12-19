@@ -8,6 +8,7 @@ Shared device tree for Samsung Galaxy A14 4G (`a14`), A13 4G (`a13`), and A12s (
 - LineageOS for `android_device_samsung_s5e8825-common` (`task_profiles.json`, `audio/proxy` proxy headers adapted from Maja Błaszczak / Flopster101 / Secondarian, 64-bit audio HAL setup, `a14` `libsec-ril` SMSC shim by Mathias Gluszczynski / Flopster101)
 - `exynos1280` (`proprietary_vendor_samsung_m33x`, Maja Błaszczak) for the 64-bit `a13` fingerprint blobs (`M336BXXSDGYJ2`)
 - LineageOS for `android_hardware_samsung` (`aidl/health`, `aidl/radio`, `soundbooster`, `SoundBoosterStage`, `Dap`), `android_device_samsung_slsi_sepolicy`, `android_hardware_samsung_slsi_scsc_wifibt_*`, `android_hardware_samsung_slsi-linaro_*` (`abox/main_abox.cpp`, `codec2/vendor.cpp`, `config` Exynos 850 build flags, graphics/HWC/gralloc/codec2/exynos/`audiohal_comv1`), `android_hardware_lineage_generic-ims`, `android_packages_modules_ImsMedia`, `android_packages_apps_Aperture`, and `android_tools_extract-utils`
+- PixelOS (`PixelOS-17`) for `android_device_motorola_dubai` (QPR2 status bar end padding)
 - Thomas Turner for the `hardware_samsung` radio HAL `RIL_ConvertToUTF8` and `onPhoneDied` patches
 - fukiame for the `vendor_lineage` `adb_root` opt-out patch
 - crDroid Android for the `pocket-lock` feature (ported from `android_frameworks_base`), and the `android_device_huawei_ppa` tree for the `keep-large-clock` and `pocket-lock` feature patches
