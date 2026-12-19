@@ -1,4 +1,4 @@
-From 1db4797f205022861a53da9e4c2047c02fa5f29f Mon Sep 17 00:00:00 2001
+From b1071fb5dd5d7d1b0ed4d32e3a241de5614f5cbe Mon Sep 17 00:00:00 2001
 From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
 Date: Fri, 11 Dec 2026 20:51:42 +0300
 Subject: [PATCH] SystemUI: add an option to keep the large clock
@@ -11,12 +11,51 @@ on the lockscreen and for pulses, aod keeps it large.
 
 Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
 ---
+ .../LockscreenUpperRegionElementProvider.kt   | 19 ++++++++++++-
  .../repository/KeyguardClockRepository.kt     | 27 +++++++++++++++++++
- .../interactor/KeyguardClockInteractor.kt     | 10 +++++--
+ .../interactor/KeyguardClockInteractor.kt     | 12 +++++++--
+ .../LockscreenUpperRegionViewModel.kt         |  9 +++++--
  .../NotificationPanelViewController.java      |  9 +++++++
- .../stack/NotificationStackSizeCalculator.kt  |  6 +++++
- 4 files changed, 50 insertions(+), 2 deletions(-)
+ .../stack/NotificationStackSizeCalculator.kt  |  7 +++++
+ 6 files changed, 78 insertions(+), 5 deletions(-)
 
+diff --git a/packages/SystemUI/compose/features/src/com/android/systemui/keyguard/ui/composable/elements/LockscreenUpperRegionElementProvider.kt b/packages/SystemUI/compose/features/src/com/android/systemui/keyguard/ui/composable/elements/LockscreenUpperRegionElementProvider.kt
+index 89fedcb..8f8f00c 100644
+--- a/packages/SystemUI/compose/features/src/com/android/systemui/keyguard/ui/composable/elements/LockscreenUpperRegionElementProvider.kt
++++ b/packages/SystemUI/compose/features/src/com/android/systemui/keyguard/ui/composable/elements/LockscreenUpperRegionElementProvider.kt
+@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.calculateStartPadding
+ import androidx.compose.foundation.layout.fillMaxHeight
+ import androidx.compose.foundation.layout.fillMaxSize
+ import androidx.compose.foundation.layout.fillMaxWidth
++import androidx.compose.foundation.layout.height
+ import androidx.compose.foundation.layout.padding
+ import androidx.compose.foundation.layout.safeDrawing
+ import androidx.compose.foundation.layout.width
+@@ -282,7 +283,23 @@ constructor(
+                 modifier = narrowPadding.then(modifier),
+                 debugName = "NarrowLayout - Clocks",
+             ) {
+-                scene(NarrowScenes.LargeClock) { LockscreenElement(Region.Clock.Large) }
++                scene(NarrowScenes.LargeClock) {
++                    if (viewModel.keepLargeClock) {
++                        Box(Modifier.fillMaxSize()) {
++                            LockscreenElement(Region.Clock.Large)
++                            Notifications(
++                                aodAlignment = Alignment.BottomCenter,
++                                modifier =
++                                    Modifier.align(Alignment.BottomCenter)
++                                        .height(
++                                            dimensionResource(R.dimen.notification_shelf_height)
++                                        ),
++                            )
++                        }
++                    } else {
++                        LockscreenElement(Region.Clock.Large)
++                    }
++                }
+                 scene(NarrowScenes.SmallClock) {
+                     Column {
+                         LockscreenElement(Region.Clock.Small)
 diff --git a/packages/SystemUI/src/com/android/systemui/keyguard/data/repository/KeyguardClockRepository.kt b/packages/SystemUI/src/com/android/systemui/keyguard/data/repository/KeyguardClockRepository.kt
 index 7d45220..e3a3e07 100644
 --- a/packages/SystemUI/src/com/android/systemui/keyguard/data/repository/KeyguardClockRepository.kt
@@ -84,7 +123,7 @@ index 7d45220..e3a3e07 100644
          return ClockSizeSetting.fromSettingValue(
              secureSettings.getIntForUser(
 diff --git a/packages/SystemUI/src/com/android/systemui/keyguard/domain/interactor/KeyguardClockInteractor.kt b/packages/SystemUI/src/com/android/systemui/keyguard/domain/interactor/KeyguardClockInteractor.kt
-index 72c46b7..a75d65d 100644
+index 72c46b7..6425f62 100644
 --- a/packages/SystemUI/src/com/android/systemui/keyguard/domain/interactor/KeyguardClockInteractor.kt
 +++ b/packages/SystemUI/src/com/android/systemui/keyguard/domain/interactor/KeyguardClockInteractor.kt
 @@ -80,6 +80,8 @@ constructor(
@@ -96,15 +135,17 @@ index 72c46b7..a75d65d 100644
      val currentClockId: Flow<ClockId> = keyguardClockRepository.currentClockId
  
      val currentClockFontAxesWidth: Float?
-@@ -107,13 +109,17 @@ constructor(
+@@ -107,13 +109,19 @@ constructor(
              combine(
                  keyguardClockRepository.forcedClockSize,
                  shadeModeInteractor.isFullWidthShadeFlow,
 -                areAnyNotificationsPresent,
-+                combine(areAnyNotificationsPresent, keyguardClockRepository.keepLargeClock) {
-+                    present,
-+                    keep ->
-+                    present && !keep
++                combine(
++                    areAnyNotificationsPresent,
++                    keyguardClockRepository.keepLargeClock,
++                    headsUpNotificationInteractor.isHeadsUpOrAnimatingAway,
++                ) { present, keep, isHeadsUp ->
++                    if (keep) isHeadsUp else present
 +                },
                  mediaCarouselInteractor.hasActiveMedia,
                  keyguardInteractor.isDozing,
@@ -116,6 +157,34 @@ index 72c46b7..a75d65d 100644
                      isFullWidthShade -> ClockSize.LARGE
                      hasMedia && !isDozing -> ClockSize.SMALL
                      else -> ClockSize.LARGE
+diff --git a/packages/SystemUI/src/com/android/systemui/keyguard/ui/viewmodel/LockscreenUpperRegionViewModel.kt b/packages/SystemUI/src/com/android/systemui/keyguard/ui/viewmodel/LockscreenUpperRegionViewModel.kt
+index 19dcfa8..22deaf9 100644
+--- a/packages/SystemUI/src/com/android/systemui/keyguard/ui/viewmodel/LockscreenUpperRegionViewModel.kt
++++ b/packages/SystemUI/src/com/android/systemui/keyguard/ui/viewmodel/LockscreenUpperRegionViewModel.kt
+@@ -112,6 +112,8 @@ constructor(
+     private val clockSizeSetting: ClockSizeSetting by
+         clockInteractor.selectedClockSize.hydratedStateOf()
+ 
++    val keepLargeClock: Boolean by clockInteractor.keepLargeClock.hydratedStateOf()
++
+     val clockSize: Decision<ClockSize>
+         get() {
+             return forcedClockSize?.let { Decision(it, "forcedClockSize") }
+@@ -119,9 +121,12 @@ constructor(
+                     ClockSizeSetting.SMALL -> Decision(ClockSize.SMALL, "clockSizeSetting == SMALL")
+                     ClockSizeSetting.DYNAMIC -> {
+                         when {
+-                            narrowLayout && isNotificationStackActive ->
++                            narrowLayout && isNotificationStackActive && !keepLargeClock ->
+                                 Decision(ClockSize.SMALL, "isNotificationStackActive")
+-                            keyguardMediaViewModel.isMediaVisible ->
++                            narrowLayout && keepLargeClock && isHeadsUpNotificationActive ->
++                                Decision(ClockSize.SMALL, "isHeadsUpNotificationActive")
++                            keyguardMediaViewModel.isMediaVisible &&
++                                (!keepLargeClock || !isDozing) ->
+                                 Decision(ClockSize.SMALL, "isMediaVisible")
+                             else -> Decision(ClockSize.LARGE, "Default Case")
+                         }
 diff --git a/packages/SystemUI/src/com/android/systemui/shade/NotificationPanelViewController.java b/packages/SystemUI/src/com/android/systemui/shade/NotificationPanelViewController.java
 index a23a62d..14ee1fe 100644
 --- a/packages/SystemUI/src/com/android/systemui/shade/NotificationPanelViewController.java
@@ -144,7 +213,7 @@ index a23a62d..14ee1fe 100644
      }
  
 diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/notification/stack/NotificationStackSizeCalculator.kt b/packages/SystemUI/src/com/android/systemui/statusbar/notification/stack/NotificationStackSizeCalculator.kt
-index 4ed127b..2d57071 100644
+index 4ed127b..a8a9128 100644
 --- a/packages/SystemUI/src/com/android/systemui/statusbar/notification/stack/NotificationStackSizeCalculator.kt
 +++ b/packages/SystemUI/src/com/android/systemui/statusbar/notification/stack/NotificationStackSizeCalculator.kt
 @@ -22,6 +22,7 @@ import android.view.View.GONE
@@ -163,14 +232,18 @@ index 4ed127b..2d57071 100644
  ) {
  
      /**
-@@ -281,6 +283,10 @@ constructor(
+@@ -281,6 +283,11 @@ constructor(
              val increaseMaxForMedia = maxNotificationsExcludesMedia && isMediaShowingInStack
              val lockscreenMax = maxKeyguardNotifications.safeIncrementIf(increaseMaxForMedia)
              maxNotifications = min(lockscreenMax, maxNotifications)
 +            if (keyguardClockRepository.keepLargeClock.value) {
 +                // everything but the media player goes into the shelf as icons
-+                maxNotifications = min(maxNotifications, if (isMediaShowingInStack) 1 else 0)
++                val mediaSlots = if (!SceneContainerFlag.isEnabled && isMediaShowingInStack) 1 else 0
++                maxNotifications = min(maxNotifications, mediaSlots)
 +            }
          }
  
          // Could be < 0 if the space available is less than the shelf size. Returns 0 in this case.
+-- 
+2.43.0
+
