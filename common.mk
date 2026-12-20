@@ -224,6 +224,9 @@ PRODUCT_PACKAGES += \
 PRODUCT_PRODUCT_PROPERTIES += \
     net.pixelos.build_type=unofficial
 
+PRODUCT_VENDOR_PROPERTIES += \
+    persist.vendor.recovery_update=true
+
 # Overlays
 PRODUCT_PACKAGES += \
     ApertureOverlay \
