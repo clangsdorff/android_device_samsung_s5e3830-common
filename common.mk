@@ -217,6 +217,13 @@ PRODUCT_COPY_FILES += \
 # OTA
 AB_OTA_UPDATER := false
 
+PRODUCT_PACKAGES += \
+    Updater \
+    UpdaterOverlay
+
+PRODUCT_PRODUCT_PROPERTIES += \
+    net.pixelos.build_type=unofficial
+
 # Overlays
 PRODUCT_PACKAGES += \
     ApertureOverlay \

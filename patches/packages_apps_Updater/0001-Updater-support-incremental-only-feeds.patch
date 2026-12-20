@@ -1,0 +1,166 @@
+From fb2c44ca53ec22b2f15da8a903f5b5027976bd5a Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Sun, 20 Dec 2026 16:11:14 +0300
+Subject: [PATCH] Updater: support incremental-only feeds and build incremental
+ matching
+
+Allow feed entries with no full package when an incremental entry is
+present so devices on non-A/B targets can chain deltas without hosting
+full zips over 2 GiB on GitHub Releases.
+
+Also match pre_build_incremental (optional JSON field and metadata.pb
+precondition.build_incremental) and key the applicability cache by both
+Build.FINGERPRINT and Build.VERSION.INCREMENTAL, since devices sharing
+a static stock fingerprint across builds cannot distinguish deltas by
+fingerprint alone.
+
+Assisted-by: LLM
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+---
+ .../net/pixelos/ota/data/UpdatesRepository.kt | 31 ++++++++++++++-----
+ .../ota/data/source/network/NetworkUpdate.kt  | 12 +++++--
+ 2 files changed, 33 insertions(+), 10 deletions(-)
+
+diff --git a/app/src/main/java/net/pixelos/ota/data/UpdatesRepository.kt b/app/src/main/java/net/pixelos/ota/data/UpdatesRepository.kt
+index b713595..c89864c 100644
+--- a/app/src/main/java/net/pixelos/ota/data/UpdatesRepository.kt
++++ b/app/src/main/java/net/pixelos/ota/data/UpdatesRepository.kt
+@@ -23,7 +23,7 @@ import net.pixelos.ota.data.source.network.NetworkUpdateFile
+ import net.pixelos.ota.data.source.network.UpdatesNetworkDataSource
+ import net.pixelos.ota.data.source.network.parsePackageFileRanges
+ import net.pixelos.ota.data.source.network.toIncrementalUpdate
+-import net.pixelos.ota.data.source.network.toUpdate
++import net.pixelos.ota.data.source.network.toUpdateOrNull
+ import net.pixelos.ota.deviceinfo.DeviceInfoUtils
+ import net.pixelos.ota.download.SingleRangeHttpFetcher
+ import net.pixelos.ota.misc.Constants
+@@ -66,9 +66,19 @@ class UpdatesRepository(
+         val inconclusiveIds = mutableSetOf<String>()
+         val networkUpdates = withContext(Dispatchers.IO) {
+             val network = networkDataSource.fetchUpdates()
+-                .filter { filterUpdates(it.toUpdate()) }
++                .filter { update ->
++                    val candidate = update.toUpdateOrNull() ?: update.toIncrementalUpdate()
++                        ?: return@filter false
++                    filterUpdates(candidate)
++                }
+             val applicable = network.filter { update ->
+                 val delta = update.incremental?.firstOrNull() ?: return@filter false
++                if (!DeviceInfoUtils.isABDevice &&
++                    !delta.preBuildIncremental.isNullOrEmpty() &&
++                    delta.preBuildIncremental != Build.VERSION.INCREMENTAL
++                ) {
++                    return@filter false
++                }
+                 val result = isIncrementalApplicable(delta)
+                 if (result == null) inconclusiveIds.add(delta.sha256)
+                 result == true
+@@ -77,7 +87,7 @@ class UpdatesRepository(
+             network.flatMap { update ->
+                 val incremental = update.toIncrementalUpdate()
+                     ?.takeIf { update in applicable && filterUpdates(it) }
+-                listOfNotNull(update.toUpdate(), incremental)
++                listOfNotNull(update.toUpdateOrNull(), incremental)
+             }
+         }
+ 
+@@ -137,8 +147,9 @@ class UpdatesRepository(
+     private fun persistIncrementalLinks(network: List<NetworkUpdate>) {
+         val links = JSONObject()
+         network.forEach { update ->
++            val full = update.files.firstOrNull() ?: return@forEach
+             update.incremental?.firstOrNull()?.let { delta ->
+-                links.put(update.files[0].sha256, delta.url)
++                links.put(full.sha256, delta.url)
+             }
+         }
+         PreferenceManager.getDefaultSharedPreferences(context).edit()
+@@ -161,8 +172,12 @@ class UpdatesRepository(
+             ranges[Constants.OTA_METADATA_PB_PATH]?.let { range ->
+                 val metadata = OtaMetadata.parseFrom(fetcher.download(range.offset, range.size))
+                 val preBuilds = metadata.precondition?.build
++                val preBuildIncremental = metadata.precondition?.buildIncremental
+                 if (!DeviceInfoUtils.isABDevice) {
+-                    val applicable = preBuilds != null && Build.FINGERPRINT in preBuilds
++                    val fingerprintOk = preBuilds != null && Build.FINGERPRINT in preBuilds
++                    val incrementalOk = preBuildIncremental.isNullOrEmpty() ||
++                        preBuildIncremental == Build.VERSION.INCREMENTAL
++                    val applicable = fingerprintOk && incrementalOk
+                     cacheIncrementalResult(delta.sha256, applicable)
+                     return applicable
+                 }
+@@ -197,14 +212,14 @@ class UpdatesRepository(
+     private fun cacheIncrementalResult(sha256: String, applicable: Boolean) {
+         val results = readIncrementalResults().put(sha256, applicable)
+         PreferenceManager.getDefaultSharedPreferences(context).edit()
+-            .putString(PREF_INCREMENTAL_CHECK_FINGERPRINT, Build.FINGERPRINT)
++            .putString(PREF_INCREMENTAL_CHECK_FINGERPRINT, incrementalCacheKey())
+             .putString(PREF_INCREMENTAL_CHECK_RESULTS, results.toString())
+             .apply()
+     }
+ 
+     private fun readIncrementalResults(): JSONObject {
+         val prefs = PreferenceManager.getDefaultSharedPreferences(context)
+-        if (prefs.getString(PREF_INCREMENTAL_CHECK_FINGERPRINT, null) != Build.FINGERPRINT) {
++        if (prefs.getString(PREF_INCREMENTAL_CHECK_FINGERPRINT, null) != incrementalCacheKey()) {
+             return JSONObject()
+         }
+         return try {
+@@ -231,6 +246,8 @@ class UpdatesRepository(
+         return true
+     }
+ 
++    private fun incrementalCacheKey(): String = "${Build.FINGERPRINT}|${Build.VERSION.INCREMENTAL}"
++
+     private companion object {
+         const val PREF_INCREMENTAL_CHECK_FINGERPRINT = "incremental_check_fingerprint"
+         const val PREF_INCREMENTAL_CHECK_RESULTS = "incremental_check_results"
+diff --git a/app/src/main/java/net/pixelos/ota/data/source/network/NetworkUpdate.kt b/app/src/main/java/net/pixelos/ota/data/source/network/NetworkUpdate.kt
+index 0ebbb83..5c36c48 100644
+--- a/app/src/main/java/net/pixelos/ota/data/source/network/NetworkUpdate.kt
++++ b/app/src/main/java/net/pixelos/ota/data/source/network/NetworkUpdate.kt
+@@ -24,7 +24,7 @@ import java.net.URI
+ data class NetworkUpdate(
+     // @SerialName("date") val date: String,
+     @SerialName("datetime") val datetime: Long,
+-    @SerialName("files") val files: List<NetworkUpdateFile>,
++    @SerialName("files") val files: List<NetworkUpdateFile> = emptyList(),
+     @SerialName("incremental") val incremental: List<NetworkUpdateFile>? = null,
+     @SerialName("version") val version: String,
+ )
+@@ -40,6 +40,7 @@ data class NetworkUpdateFile(
+     @SerialName("os_patch_level") val osPatchLevel: String,
+     @SerialName("os_sdk_level") val osSdkLevel: Int,
+     @SerialName("ota_property_files") val otaPropertyFiles: String? = null,
++    @SerialName("pre_build_incremental") val preBuildIncremental: String? = null,
+     // @SerialName("sha1") val sha1: String,
+     @SerialName("sha256") val sha256: String,
+     @SerialName("size") val size: Long,
+@@ -91,10 +92,13 @@ fun NetworkUpdateFile.validate(label: String) {
+ 
+ fun NetworkUpdate.validate() {
+     require(datetime > 0) { "datetime must be positive" }
+-    require(files.size == 1) { "Each update must contain exactly one file" }
++    require(files.size <= 1) { "Each update must contain at most one file" }
++    require(files.isNotEmpty() || !incremental.isNullOrEmpty()) {
++        "Each update must contain a full or incremental file"
++    }
+     require(version.isNotBlank()) { "version must not be blank" }
+ 
+-    files.single().validate("file")
++    files.firstOrNull()?.validate("file")
+     incremental?.let {
+         require(it.size == 1) { "Each update must contain exactly one incremental file" }
+         it.single().validate("incremental file")
+@@ -128,6 +132,8 @@ private fun NetworkUpdate.toUpdate(file: NetworkUpdateFile): Update {
+ 
+ fun NetworkUpdate.toUpdate(): Update = toUpdate(files[0])
+ 
++fun NetworkUpdate.toUpdateOrNull(): Update? = files.firstOrNull()?.let { toUpdate(it) }
++
+ fun NetworkUpdate.toIncrementalUpdate(): Update? {
+     val file = incremental?.firstOrNull() ?: return null
+     return toUpdate(file)
+-- 
+2.56.0
+
