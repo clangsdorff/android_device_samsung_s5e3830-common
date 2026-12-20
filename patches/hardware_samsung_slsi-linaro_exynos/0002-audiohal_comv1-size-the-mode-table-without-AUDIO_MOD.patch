@@ -1,0 +1,43 @@
+From 93c0891607a98371e5fffaa4e23612f52059fb9e Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Sun, 20 Dec 2026 13:28:31 +0300
+Subject: [PATCH] audiohal_comv1: size the mode table without AUDIO_MODE_CNT
+
+Android 17 hides AUDIO_MODE_CNT from vendor code.
+
+Assisted-by: LLM
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+---
+ include/libaudio/audiohal_comv1/audio_tables.h          | 2 +-
+ libaudio/audiohal_comv1/odm_specific/audio_odm_tables.h | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/include/libaudio/audiohal_comv1/audio_tables.h b/include/libaudio/audiohal_comv1/audio_tables.h
+index ca3d3b1..9bf254b 100644
+--- a/include/libaudio/audiohal_comv1/audio_tables.h
++++ b/include/libaudio/audiohal_comv1/audio_tables.h
+@@ -252,7 +252,7 @@ char * offload_msg_table[OFFLOAD_MSG_MAX] = {
+ /**
+  ** Audio log
+  **/
+-char * audiomode_table[AUDIO_MODE_CNT] = {
++char * audiomode_table[(AUDIO_MODE_ASSISTANT_CONVERSATION + 1)] = {
+     [AUDIO_MODE_NORMAL]             = "normal mode",
+     [AUDIO_MODE_RINGTONE]           = "ringtone mode",
+     [AUDIO_MODE_IN_CALL]            = "in_call mode",
+diff --git a/libaudio/audiohal_comv1/odm_specific/audio_odm_tables.h b/libaudio/audiohal_comv1/odm_specific/audio_odm_tables.h
+index c10bb67..354a9ff 100644
+--- a/libaudio/audiohal_comv1/odm_specific/audio_odm_tables.h
++++ b/libaudio/audiohal_comv1/odm_specific/audio_odm_tables.h
+@@ -51,6 +51,6 @@ extern char * offload_msg_table[OFFLOAD_MSG_MAX];
+ /**
+  ** Audio log
+  **/
+-extern char * audiomode_table[AUDIO_MODE_CNT];
++extern char * audiomode_table[(AUDIO_MODE_ASSISTANT_CONVERSATION + 1)];
+ extern char * callmode_table[CALL_MODE_CNT];
+ #endif  // __ODM_AUDIOHAL_TABLE_H__
+\ No newline at end of file
+-- 
+2.56.0
+
