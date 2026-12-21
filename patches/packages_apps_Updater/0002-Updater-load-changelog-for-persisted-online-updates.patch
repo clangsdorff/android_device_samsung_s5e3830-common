@@ -1,0 +1,58 @@
+From 40e1a913238c64e55758cd2acab5cc86030fde45 Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Mon, 21 Dec 2026 16:18:26 +0000
+Subject: [PATCH] Updater: load changelog for persisted online updates
+
+UpdateEntity does not persist isAvailableOnline, so updates read back
+from Room via observeLocalUpdates() always have isAvailableOnline set
+to false. As a result loadChangelog() is never called and the screen
+stays in ChangelogState.Idle without rendering any changelog section.
+
+Treat non-local updates with a non-empty downloadUrl as online when
+deciding whether to load the changelog.
+
+Assisted-by: LLM
+Change-Id: I3194a28f24661b5f2767f875f30bce800324abc7
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+---
+ app/src/main/java/net/pixelos/ota/UpdatesViewModel.kt | 10 ++++++++--
+ 1 file changed, 8 insertions(+), 2 deletions(-)
+
+diff --git a/app/src/main/java/net/pixelos/ota/UpdatesViewModel.kt b/app/src/main/java/net/pixelos/ota/UpdatesViewModel.kt
+index 249e1d4..c280b85 100644
+--- a/app/src/main/java/net/pixelos/ota/UpdatesViewModel.kt
++++ b/app/src/main/java/net/pixelos/ota/UpdatesViewModel.kt
+@@ -87,7 +87,7 @@ class UpdatesViewModel(
+         viewModelScope.launch {
+             repository.observeLocalUpdates().collect { updates ->
+                 _uiState.update { it.copy(updates = updates) }
+-                if (updates.any { it.isAvailableOnline }) {
++                if (hasOnlineUpdate(updates)) {
+                     loadChangelog()
+                 }
+             }
+@@ -131,7 +131,7 @@ class UpdatesViewModel(
+                     appStateRepository.setLastCheckedTimestamp(fetchedAt)
+                 }
+                 _uiState.update { it.copy(isCheckingForUpdates = false) }
+-                if (_uiState.value.updates.any { it.isAvailableOnline }) {
++                if (hasOnlineUpdate(_uiState.value.updates)) {
+                     loadChangelog()
+                 }
+             } catch (e: Exception) {
+@@ -146,6 +146,12 @@ class UpdatesViewModel(
+         }
+     }
+ 
++    private fun hasOnlineUpdate(updates: List<Update>): Boolean =
++        updates.any {
++            it.isAvailableOnline ||
++                (it.downloadId != Update.LOCAL_ID && !it.downloadUrl.isNullOrEmpty())
++        }
++
+     private fun loadChangelog() {
+         if (changelogJob?.isActive == true ||
+             _uiState.value.changelogState is ChangelogState.Loaded
+-- 
+2.43.0
+
