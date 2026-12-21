@@ -1,7 +1,8 @@
-From ca8a35173aa9fee5a438a3c4f88fec89c0347cfa Mon Sep 17 00:00:00 2001
+From 74751fe4e97eb85df00f02d3b1eabfec2acfeb3d Mon Sep 17 00:00:00 2001
 From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
 Date: Sat, 19 Dec 2026 21:21:49 +0000
-Subject: [PATCH] graphics: include <functional> where std::function is used
+Subject: [PATCH 4/4] graphics: include <functional> where std::function is
+ used
 
 With clang-r596125 and gnu++23, libc++ headers no longer transitively
 include <functional>, breaking compilation of headers that use
@@ -55,7 +56,7 @@ index 0d91d9a..4d3ec3a 100644
  #include <array>
  #include <thread>
 diff --git a/base/libhwc2.1/resources/ExynosMPP.h b/base/libhwc2.1/resources/ExynosMPP.h
-index a14f2f9..2bf5685 100644
+index 3049707..58d3d82 100644
 --- a/base/libhwc2.1/resources/ExynosMPP.h
 +++ b/base/libhwc2.1/resources/ExynosMPP.h
 @@ -27,6 +27,7 @@
@@ -91,5 +92,5 @@ index 4bdd241..d86c9d7 100644
  #include <thread>
  #include <atomic>
 -- 
-2.43.0
+2.56.0
 
