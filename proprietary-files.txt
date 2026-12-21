@@ -1,3 +1,10 @@
+#
+# SPDX-FileCopyrightText: 2026 Langsdorff
+# SPDX-License-Identifier: Apache-2.0
+#
+
+# Common proprietary files - from SM-A145F - A145FXXSGDZK1, unless pinned
+
 # ADSP / Audio
 vendor/bin/hw/secaudiohalaidl
 vendor/etc/aidl/le_audio/aidl_audio_set_configurations.json
