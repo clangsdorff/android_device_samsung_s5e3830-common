@@ -1,17 +1,21 @@
-From 397a97998ae03af027115673a7a9e134598ef75a Mon Sep 17 00:00:00 2001
+From fd441a9d24a6bc034356b389b5500ae2213f56ab Mon Sep 17 00:00:00 2001
 From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
 Date: Sun, 20 Dec 2026 13:28:31 +0300
-Subject: [PATCH 2/3] audiohal_comv1: size the mode table without
- AUDIO_MODE_CNT
+Subject: [PATCH 2/2] audiohal_comv1: fix the audio table declarations
 
-Android 17 hides AUDIO_MODE_CNT from vendor code.
+Android 17 hides AUDIO_MODE_CNT from vendor code, so size the mode table
+from AUDIO_MODE_ASSISTANT_CONVERSATION.
+
+audio_odm_tables.h also omits extern on stream_table, which collides
+with the definition from audio_tables.h when linking
+audio.primary.erd3830.so.
 
 Assisted-by: LLM
 Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
 ---
  include/libaudio/audiohal_comv1/audio_tables.h          | 2 +-
- libaudio/audiohal_comv1/odm_specific/audio_odm_tables.h | 2 +-
- 2 files changed, 2 insertions(+), 2 deletions(-)
+ libaudio/audiohal_comv1/odm_specific/audio_odm_tables.h | 4 ++--
+ 2 files changed, 3 insertions(+), 3 deletions(-)
 
 diff --git a/include/libaudio/audiohal_comv1/audio_tables.h b/include/libaudio/audiohal_comv1/audio_tables.h
 index ca3d3b1..9bf254b 100644
@@ -27,9 +31,18 @@ index ca3d3b1..9bf254b 100644
      [AUDIO_MODE_RINGTONE]           = "ringtone mode",
      [AUDIO_MODE_IN_CALL]            = "in_call mode",
 diff --git a/libaudio/audiohal_comv1/odm_specific/audio_odm_tables.h b/libaudio/audiohal_comv1/odm_specific/audio_odm_tables.h
-index c10bb67..354a9ff 100644
+index c10bb67..84d39a0 100644
 --- a/libaudio/audiohal_comv1/odm_specific/audio_odm_tables.h
 +++ b/libaudio/audiohal_comv1/odm_specific/audio_odm_tables.h
+@@ -21,7 +21,7 @@
+  * This header includes ODM specific table and variable for AudioHAL and AudioProxy
+  */
+ /* Audio Streams Table for readable log messages */
+-char * stream_table[ASTREAM_CNT];
++extern char * stream_table[ASTREAM_CNT];
+ 
+ /**
+  ** Audio Usage Table for readable log messages
 @@ -51,6 +51,6 @@ extern char * offload_msg_table[OFFLOAD_MSG_MAX];
  /**
   ** Audio log
