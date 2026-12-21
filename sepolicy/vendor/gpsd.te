@@ -1,3 +1,8 @@
+#
+# SPDX-FileCopyrightText: 2026 Langsdorff
+# SPDX-License-Identifier: Apache-2.0
+#
+
 wakelock_use(gpsd)
 
 get_prop(gpsd, bootanim_system_prop)

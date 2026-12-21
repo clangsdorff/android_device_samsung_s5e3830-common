@@ -1,3 +1,8 @@
+#
+# SPDX-FileCopyrightText: 2026 Langsdorff
+# SPDX-License-Identifier: Apache-2.0
+#
+
 service wpa_supplicant /vendor/bin/hw/wpa_supplicant \
         -O/data/vendor/wifi/wpa/sockets -dd \
         -g@android:wpa_wlan0

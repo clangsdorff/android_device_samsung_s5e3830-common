@@ -1,3 +1,9 @@
+#
+# SPDX-FileCopyrightText: The Android Open Source Project
+# SPDX-FileCopyrightText: 2026 Langsdorff
+# SPDX-License-Identifier: Apache-2.0
+#
+
 typeattribute hal_power_default mlstrustedsubject;
 
 allow hal_power_default sysfs_power_writable:dir r_dir_perms;

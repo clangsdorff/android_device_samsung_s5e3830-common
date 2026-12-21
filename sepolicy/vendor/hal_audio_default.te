@@ -1,3 +1,8 @@
+#
+# SPDX-FileCopyrightText: 2026 Langsdorff
+# SPDX-License-Identifier: Apache-2.0
+#
+
 binder_call(hal_audio_default, system_suspend_server)
 allow hal_audio_default hal_system_suspend_service:service_manager find;
 

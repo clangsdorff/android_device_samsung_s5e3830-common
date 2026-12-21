@@ -1,3 +1,7 @@
+<!--
+    SPDX-FileCopyrightText: 2026 Langsdorff
+    SPDX-License-Identifier: Apache-2.0
+-->
 <!-- libsec-ril registers these for the Samsung IMS daemons -->
 <manifest version="1.0" type="device">
     <hal format="aidl">
