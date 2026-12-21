@@ -1,7 +1,7 @@
-From 40e1a913238c64e55758cd2acab5cc86030fde45 Mon Sep 17 00:00:00 2001
+From e6abc47b803043db13ee65c97a72d9b421b349e5 Mon Sep 17 00:00:00 2001
 From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
 Date: Mon, 21 Dec 2026 16:18:26 +0000
-Subject: [PATCH] Updater: load changelog for persisted online updates
+Subject: [PATCH 2/2] Updater: load changelog for persisted online updates
 
 UpdateEntity does not persist isAvailableOnline, so updates read back
 from Room via observeLocalUpdates() always have isAvailableOnline set
@@ -54,5 +54,5 @@ index 249e1d4..c280b85 100644
          if (changelogJob?.isActive == true ||
              _uiState.value.changelogState is ChangelogState.Loaded
 -- 
-2.43.0
+2.56.0
 

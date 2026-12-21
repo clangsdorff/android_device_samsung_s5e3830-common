@@ -1,8 +1,8 @@
-From d9aa04f24578d767a2b99eb92acb4514ada06354 Mon Sep 17 00:00:00 2001
+From ba57031baf2615cb9a0d9285016a6dca1686ee11 Mon Sep 17 00:00:00 2001
 From: Langsdorff <langsdorff0@gmail.com>
 Date: Mon, 21 Dec 2026 17:40:10 +0300
-Subject: [PATCH] soundbooster: Check routed media device instead of connected
- outputs
+Subject: [PATCH 7/7] soundbooster: Check routed media device instead of
+ connected outputs
 
 getDevices(GET_DEVICES_OUTPUTS) and isBluetoothA2dpOn() return true as
 long as a Bluetooth headset is connected, keeping SoundBooster disabled

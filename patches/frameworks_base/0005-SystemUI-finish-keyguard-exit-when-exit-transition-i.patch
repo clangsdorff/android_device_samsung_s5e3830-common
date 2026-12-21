@@ -1,7 +1,7 @@
-From b7684c2929d1d7509e9c6e56896136ed9c648df7 Mon Sep 17 00:00:00 2001
+From 544986e29a65b334c156472160f311d08d06ade6 Mon Sep 17 00:00:00 2001
 From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
 Date: Sun, 20 Dec 2026 09:41:31 +0000
-Subject: [PATCH] SystemUI: finish keyguard exit when exit transition is
+Subject: [PATCH 5/7] SystemUI: finish keyguard exit when exit transition is
  skipped
 
 With SceneContainer enabled and legacy keyguard shell transitions,
@@ -37,7 +37,7 @@ Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
  3 files changed, 69 insertions(+), 14 deletions(-)
 
 diff --git a/packages/SystemUI/multivalentTests/src/com/android/systemui/keyguard/ui/binder/WindowManagerLockscreenVisibilityManagerTest.kt b/packages/SystemUI/multivalentTests/src/com/android/systemui/keyguard/ui/binder/WindowManagerLockscreenVisibilityManagerTest.kt
-index 84a061de3548..57774cfbbf4c 100644
+index 84a061d..57774cf 100644
 --- a/packages/SystemUI/multivalentTests/src/com/android/systemui/keyguard/ui/binder/WindowManagerLockscreenVisibilityManagerTest.kt
 +++ b/packages/SystemUI/multivalentTests/src/com/android/systemui/keyguard/ui/binder/WindowManagerLockscreenVisibilityManagerTest.kt
 @@ -33,6 +33,7 @@ import com.android.systemui.SysuiTestCase
@@ -65,7 +65,7 @@ index 84a061de3548..57774cfbbf4c 100644
      }
  
 diff --git a/packages/SystemUI/src/com/android/systemui/keyguard/KeyguardViewMediator.java b/packages/SystemUI/src/com/android/systemui/keyguard/KeyguardViewMediator.java
-index d5e3c232e7dc..92f94e46a0db 100644
+index d5e3c23..92f94e4 100644
 --- a/packages/SystemUI/src/com/android/systemui/keyguard/KeyguardViewMediator.java
 +++ b/packages/SystemUI/src/com/android/systemui/keyguard/KeyguardViewMediator.java
 @@ -3788,6 +3788,17 @@ public class KeyguardViewMediator implements CoreStartable,
@@ -87,7 +87,7 @@ index d5e3c232e7dc..92f94e46a0db 100644
          if (DEBUG) Log.d(TAG, "onKeyguardExitFinished()");
          // only play "unlock" noises if not on a call (since the incall UI
 diff --git a/packages/SystemUI/src/com/android/systemui/keyguard/WindowManagerLockscreenVisibilityManager.kt b/packages/SystemUI/src/com/android/systemui/keyguard/WindowManagerLockscreenVisibilityManager.kt
-index 1e3cbf497f82..1d1c83549bac 100644
+index 1e3cbf4..1d1c835 100644
 --- a/packages/SystemUI/src/com/android/systemui/keyguard/WindowManagerLockscreenVisibilityManager.kt
 +++ b/packages/SystemUI/src/com/android/systemui/keyguard/WindowManagerLockscreenVisibilityManager.kt
 @@ -61,6 +61,7 @@ constructor(
@@ -204,5 +204,5 @@ index 1e3cbf497f82..1d1c83549bac 100644
                      Log.e(TAG, "Remote exception", e)
                  }
 -- 
-2.43.0
+2.56.0
 

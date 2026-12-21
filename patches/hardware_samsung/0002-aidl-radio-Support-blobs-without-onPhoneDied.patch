@@ -1,7 +1,7 @@
-From 875768b28411d048f3f540ea87f9a3855ef48cf7 Mon Sep 17 00:00:00 2001
+From 0a04e6780dcdd5b96213d275fcf3440fa60efcb0 Mon Sep 17 00:00:00 2001
 From: Thomas Turner <tturner@lineageos.org>
 Date: Tue, 1 Dec 2026 21:11:31 +0000
-Subject: [PATCH 2/2] aidl: radio: Support blobs without onPhoneDied
+Subject: [PATCH 2/7] aidl: radio: Support blobs without onPhoneDied
 
 Older libsec-ril blobs (RIL version 12) return the plain AOSP
 RIL_RadioFunctions table, without the onPhoneDied slot newer blobs

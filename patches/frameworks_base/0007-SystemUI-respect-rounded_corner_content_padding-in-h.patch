@@ -1,7 +1,8 @@
-From 69b1b44ce5641d8506248b2965e1017eec54ffcb Mon Sep 17 00:00:00 2001
+From 033f86a72a43d9b98f6a8a6c53b898c9a3b5b341 Mon Sep 17 00:00:00 2001
 From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
 Date: Sun, 20 Dec 2026 13:32:09 +0000
-Subject: [PATCH] SystemUI: respect rounded_corner_content_padding in header
+Subject: [PATCH 7/7] SystemUI: respect rounded_corner_content_padding in
+ header
 
 ShadeHeader.Dimensions.MinHorizontalPadding only considered
 max(LocalScreenCornerRadius / 2, 16dp), ignoring
@@ -22,7 +23,7 @@ Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
  1 file changed, 6 insertions(+), 1 deletion(-)
 
 diff --git a/packages/SystemUI/compose/features/src/com/android/systemui/shade/ui/composable/ShadeHeader.kt b/packages/SystemUI/compose/features/src/com/android/systemui/shade/ui/composable/ShadeHeader.kt
-index 2551eddbe818..75fbd27056b3 100644
+index 2551edd..75fbd27 100644
 --- a/packages/SystemUI/compose/features/src/com/android/systemui/shade/ui/composable/ShadeHeader.kt
 +++ b/packages/SystemUI/compose/features/src/com/android/systemui/shade/ui/composable/ShadeHeader.kt
 @@ -184,7 +184,12 @@ object ShadeHeader {
@@ -40,5 +41,5 @@ index 2551eddbe818..75fbd27056b3 100644
  
      object Colors {
 -- 
-2.43.0
+2.56.0
 

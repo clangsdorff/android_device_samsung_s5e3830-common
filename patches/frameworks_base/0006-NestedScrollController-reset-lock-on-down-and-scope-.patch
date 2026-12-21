@@ -1,7 +1,7 @@
-From 109761e61e58585be1aeac7ae9b68d72cdd540fd Mon Sep 17 00:00:00 2001
+From 46b9b7b2729fa92123957610e5ee7c5b7733a575 Mon Sep 17 00:00:00 2001
 From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
 Date: Sun, 20 Dec 2026 13:24:17 +0000
-Subject: [PATCH] NestedScrollController: reset lock on down and scope QS
+Subject: [PATCH 6/7] NestedScrollController: reset lock on down and scope QS
 
 Horizontal drags on the QS HorizontalPager or media carousel still
 trigger NestedScrollControllerNode with source=UserInput, and if a
@@ -25,7 +25,7 @@ Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
  4 files changed, 63 insertions(+), 16 deletions(-)
 
 diff --git a/packages/SystemUI/compose/core/src/com/android/compose/gesture/NestedScrollController.kt b/packages/SystemUI/compose/core/src/com/android/compose/gesture/NestedScrollController.kt
-index d604f24e8358..3a0b999b3a5b 100644
+index d604f24..3a0b999 100644
 --- a/packages/SystemUI/compose/core/src/com/android/compose/gesture/NestedScrollController.kt
 +++ b/packages/SystemUI/compose/core/src/com/android/compose/gesture/NestedScrollController.kt
 @@ -16,6 +16,7 @@
@@ -185,7 +185,7 @@ index d604f24e8358..3a0b999b3a5b 100644
  
      private fun holdAllOuterScroll() {
 diff --git a/packages/SystemUI/compose/features/src/com/android/systemui/qs/ui/composable/QuickSettingsScene.kt b/packages/SystemUI/compose/features/src/com/android/systemui/qs/ui/composable/QuickSettingsScene.kt
-index 8da8e1ef199a..db1928d3d790 100644
+index 8da8e1e..db1928d 100644
 --- a/packages/SystemUI/compose/features/src/com/android/systemui/qs/ui/composable/QuickSettingsScene.kt
 +++ b/packages/SystemUI/compose/features/src/com/android/systemui/qs/ui/composable/QuickSettingsScene.kt
 @@ -460,7 +460,7 @@ private fun ContentScope.QuickSettingsContent(
@@ -198,7 +198,7 @@ index 8da8e1ef199a..db1928d3d790 100644
                              .clipScrollableContainer(Orientation.Horizontal)
                              .fillMaxWidth()
 diff --git a/packages/SystemUI/compose/scene/src/com/android/compose/animation/scene/SceneTransitionLayout.kt b/packages/SystemUI/compose/scene/src/com/android/compose/animation/scene/SceneTransitionLayout.kt
-index 0894a74778cf..e4b6408d9303 100644
+index 0894a74..e4b6408 100644
 --- a/packages/SystemUI/compose/scene/src/com/android/compose/animation/scene/SceneTransitionLayout.kt
 +++ b/packages/SystemUI/compose/scene/src/com/android/compose/animation/scene/SceneTransitionLayout.kt
 @@ -320,7 +320,8 @@ interface BaseContentScope : ElementStateScope {
@@ -212,7 +212,7 @@ index 0894a74778cf..e4b6408d9303 100644
  
      /**
 diff --git a/packages/SystemUI/compose/scene/src/com/android/compose/animation/scene/content/Content.kt b/packages/SystemUI/compose/scene/src/com/android/compose/animation/scene/content/Content.kt
-index 484792398b3b..b6588af7ba58 100644
+index 4847923..b6588af 100644
 --- a/packages/SystemUI/compose/scene/src/com/android/compose/animation/scene/content/Content.kt
 +++ b/packages/SystemUI/compose/scene/src/com/android/compose/animation/scene/content/Content.kt
 @@ -20,6 +20,7 @@ import android.annotation.SuppressLint
@@ -238,5 +238,5 @@ index 484792398b3b..b6588af7ba58 100644
  
      @Composable
 -- 
-2.43.0
+2.56.0
 

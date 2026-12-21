@@ -1,7 +1,8 @@
-From 35b72405bfaf77e521d127a6c6f2484dede0cd7d Mon Sep 17 00:00:00 2001
+From 3c833115c1a8c6eef0cb1d5a20fcd8c9e55d4a6b Mon Sep 17 00:00:00 2001
 From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
 Date: Sun, 20 Dec 2026 05:46:00 +0300
-Subject: [PATCH] LightRevealScrim: wait for screen on and keep root visible
+Subject: [PATCH 4/7] LightRevealScrim: wait for screen on and keep root
+ visible
 
 During fingerprint wake-and-unlock with SceneContainer enabled, two
 races break or skip the LightRevealScrim animation:
@@ -30,7 +31,7 @@ Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
  2 files changed, 17 insertions(+), 3 deletions(-)
 
 diff --git a/packages/SystemUI/src/com/android/systemui/keyguard/domain/interactor/LightRevealScrimInteractor.kt b/packages/SystemUI/src/com/android/systemui/keyguard/domain/interactor/LightRevealScrimInteractor.kt
-index 8a95cc3946ba..3ea86db0c665 100644
+index 8a95cc3..3ea86db 100644
 --- a/packages/SystemUI/src/com/android/systemui/keyguard/domain/interactor/LightRevealScrimInteractor.kt
 +++ b/packages/SystemUI/src/com/android/systemui/keyguard/domain/interactor/LightRevealScrimInteractor.kt
 @@ -39,7 +39,9 @@ import javax.inject.Inject
@@ -70,7 +71,7 @@ index 8a95cc3946ba..3ea86db0c665 100644
                  )
              }
 diff --git a/packages/SystemUI/src/com/android/systemui/scene/ui/viewmodel/SceneContainerViewModel.kt b/packages/SystemUI/src/com/android/systemui/scene/ui/viewmodel/SceneContainerViewModel.kt
-index 689ccc5124c1..843e2609fbd4 100644
+index 689ccc5..843e260 100644
 --- a/packages/SystemUI/src/com/android/systemui/scene/ui/viewmodel/SceneContainerViewModel.kt
 +++ b/packages/SystemUI/src/com/android/systemui/scene/ui/viewmodel/SceneContainerViewModel.kt
 @@ -109,9 +109,14 @@ constructor(
@@ -90,5 +91,5 @@ index 689ccc5124c1..843e2609fbd4 100644
      val hapticsViewModel: SceneContainerHapticsViewModel = hapticsViewModelFactory.create()
  
 -- 
-2.43.0
+2.56.0
 

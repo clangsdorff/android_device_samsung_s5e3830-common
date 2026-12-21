@@ -1,7 +1,7 @@
-From d629c00711550d95cb47e349da8b14ffaa33e51a Mon Sep 17 00:00:00 2001
+From ab4ba364defa82f3f41bbf3753ea3c4fc4e3b209 Mon Sep 17 00:00:00 2001
 From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
 Date: Sun, 20 Dec 2026 02:33:15 +0000
-Subject: [PATCH] NestedScrollController: ignore non-user scroll events
+Subject: [PATCH 3/7] NestedScrollController: ignore non-user scroll events
 
 NestedScrollControllerNode holds outer swipes whenever a child consumes
 scroll in onPostScroll(), regardless of NestedScrollSource, and only
@@ -25,7 +25,7 @@ Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
  1 file changed, 6 insertions(+), 1 deletion(-)
 
 diff --git a/packages/SystemUI/compose/core/src/com/android/compose/gesture/NestedScrollController.kt b/packages/SystemUI/compose/core/src/com/android/compose/gesture/NestedScrollController.kt
-index 6d49f320b813..d604f24e8358 100644
+index 6d49f32..d604f24 100644
 --- a/packages/SystemUI/compose/core/src/com/android/compose/gesture/NestedScrollController.kt
 +++ b/packages/SystemUI/compose/core/src/com/android/compose/gesture/NestedScrollController.kt
 @@ -197,7 +197,9 @@ internal class NestedScrollControllerNode(
@@ -50,5 +50,5 @@ index 6d49f320b813..d604f24e8358 100644
          if (
              hasConsumedScrollInBounds(consumedIncludingPreScroll.x) ||
 -- 
-2.43.0
+2.56.0
 

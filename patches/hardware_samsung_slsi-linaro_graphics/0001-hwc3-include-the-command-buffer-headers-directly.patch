@@ -1,4 +1,4 @@
-From 48515d7642a9996c4817f2dae9dc16b92f661ac2 Mon Sep 17 00:00:00 2001
+From 52b5bec0cd0be837ec6494a5a615fb436dc2bcbf Mon Sep 17 00:00:00 2001
 From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
 Date: Sat, 19 Dec 2026 21:40:17 +0300
 Subject: [PATCH 1/4] hwc3: include the command buffer headers directly

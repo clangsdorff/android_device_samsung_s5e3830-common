@@ -1,8 +1,8 @@
-From fb2c44ca53ec22b2f15da8a903f5b5027976bd5a Mon Sep 17 00:00:00 2001
+From 74d88a63ad834853f1b958a976923e60c89fce78 Mon Sep 17 00:00:00 2001
 From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
 Date: Sun, 20 Dec 2026 16:11:14 +0300
-Subject: [PATCH] Updater: support incremental-only feeds and build incremental
- matching
+Subject: [PATCH 1/2] Updater: support incremental-only feeds and build
+ incremental matching
 
 Allow feed entries with no full package when an incremental entry is
 present so devices on non-A/B targets can chain deltas without hosting
