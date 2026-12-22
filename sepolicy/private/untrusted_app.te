@@ -5,3 +5,7 @@
 
 dontaudit untrusted_app_all mnt_sdcard_file:lnk_file read;
 dontaudit untrusted_app_all proc_version:file r_file_perms;
+dontaudit untrusted_app_all cgroup:dir search;
+dontaudit untrusted_app_all proc_max_map_count:file r_file_perms;
+# statfs on dmabuf fds, the filesystem has no genfscon entry
+dontaudit untrusted_app_all unlabeled:filesystem getattr;

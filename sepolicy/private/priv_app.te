@@ -5,3 +5,4 @@
 
 dontaudit priv_app gsi_service:service_manager find;
 dontaudit priv_app gsid_prop:file r_file_perms;
+dontaudit priv_app proc_filesystems:file r_file_perms;
