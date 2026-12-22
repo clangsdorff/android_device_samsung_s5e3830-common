@@ -235,6 +235,9 @@ ro.vendor.nfc.info.deviceWidth=78.0
 ro.vendor.nfc.info.deviceHeight=167.7
 ro.vendor.nfc.info.deviceFoldable=false
 
+# Power
+vendor.powerhal.interaction.min=650
+
 # Radio
 ro.vendor.sec.radio.def_network=9
 ro.telephony.default_network=9,9

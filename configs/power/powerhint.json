@@ -7,6 +7,7 @@
                 "2002000",
                 "1742000",
                 "1456000",
+                "1300000",
                 "-1"
             ],
             "ResetOnInit": true
@@ -40,6 +41,7 @@
             "Path": "/sys/devices/platform/17000010.devfreq_mif/devfreq/17000010.devfreq_mif/scaling_devfreq_min",
             "Values": [
                 "1539000",
+                "1014000",
                 "421000"
             ],
             "ResetOnInit": true
@@ -249,13 +251,13 @@
             "PowerHint": "INTERACTION",
             "Node": "CPUMinLimit",
             "Duration": 1000,
-            "Value": "1742000"
+            "Value": "1300000"
         },
         {
             "PowerHint": "INTERACTION",
             "Node": "MemFreq",
             "Duration": 2000,
-            "Value": "1539000"
+            "Value": "1014000"
         },
         {
             "PowerHint": "INTERACTION",
@@ -267,7 +269,7 @@
             "PowerHint": "INTERACTION",
             "Node": "GPUMinFreq",
             "Duration": 1500,
-            "Value": "754000"
+            "Value": "433000"
         },
         {
             "PowerHint": "INTERACTION",
@@ -405,19 +407,19 @@
             "PowerHint": "EXPENSIVE_RENDERING",
             "Node": "GPUMinFreq",
             "Duration": 0,
-            "Value": "865000"
+            "Value": "598000"
         },
         {
             "PowerHint": "EXPENSIVE_RENDERING",
             "Node": "MemFreq",
             "Duration": 0,
-            "Value": "1539000"
+            "Value": "1014000"
         },
         {
             "PowerHint": "EXPENSIVE_RENDERING",
             "Node": "CPUMinLimit",
             "Duration": 0,
-            "Value": "1456000"
+            "Value": "1300000"
         },
         {
             "PowerHint": "LOW_POWER",
