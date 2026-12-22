@@ -122,6 +122,9 @@ ro.vendor.nfc.info.deviceWidth=78.0
 ro.vendor.nfc.info.deviceHeight=167.7
 ro.vendor.nfc.info.deviceFoldable=false
 
+# Power
+vendor.powerhal.interaction.min=650
+
 # Bluetooth
 bluetooth.device.class_of_device=90,2,12
 bluetooth.profile.asha.central.enabled=true
