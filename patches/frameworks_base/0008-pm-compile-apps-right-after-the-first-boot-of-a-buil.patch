@@ -1,4 +1,4 @@
-From e7a8e91d393efb3a69d41b74cc9694e4c7d6e431 Mon Sep 17 00:00:00 2001
+From 954065a2883b394e13587d041ad9908d1e028c96 Mon Sep 17 00:00:00 2001
 From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
 Date: Tue, 22 Dec 2026 17:31:15 +0300
 Subject: [PATCH 8/8] pm: compile apps right after the first boot of a build
@@ -18,39 +18,1459 @@ Co-authored-by: Dmitry Muhomor <muhomor.dmitry@gmail.com>
 Assisted-by: LLM
 Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
 ---
- core/res/res/values-tr/strings.xml            |  2 +
- core/res/res/values/strings.xml               |  5 ++
+ .../res/res/values-af/boot_dexopt_strings.xml |  9 +++
+ .../res/res/values-am/boot_dexopt_strings.xml |  9 +++
+ .../res/res/values-ar/boot_dexopt_strings.xml |  9 +++
+ .../res/res/values-as/boot_dexopt_strings.xml |  9 +++
+ .../res/res/values-az/boot_dexopt_strings.xml |  9 +++
+ .../values-b+sr+Latn/boot_dexopt_strings.xml  |  9 +++
+ .../res/res/values-be/boot_dexopt_strings.xml |  9 +++
+ .../res/res/values-bg/boot_dexopt_strings.xml |  9 +++
+ .../res/res/values-bn/boot_dexopt_strings.xml |  9 +++
+ .../res/res/values-bs/boot_dexopt_strings.xml |  9 +++
+ .../res/res/values-ca/boot_dexopt_strings.xml |  9 +++
+ .../res/res/values-cs/boot_dexopt_strings.xml |  9 +++
+ .../res/res/values-da/boot_dexopt_strings.xml |  9 +++
+ .../res/res/values-de/boot_dexopt_strings.xml |  9 +++
+ .../res/res/values-el/boot_dexopt_strings.xml |  9 +++
+ .../res/values-en-rAU/boot_dexopt_strings.xml |  9 +++
+ .../res/values-en-rCA/boot_dexopt_strings.xml |  9 +++
+ .../res/values-en-rGB/boot_dexopt_strings.xml |  9 +++
+ .../res/values-en-rIN/boot_dexopt_strings.xml |  9 +++
+ .../res/values-es-rUS/boot_dexopt_strings.xml |  9 +++
+ .../res/res/values-es/boot_dexopt_strings.xml |  9 +++
+ .../res/res/values-et/boot_dexopt_strings.xml |  9 +++
+ .../res/res/values-eu/boot_dexopt_strings.xml |  9 +++
+ .../res/res/values-fa/boot_dexopt_strings.xml |  9 +++
+ .../res/res/values-fi/boot_dexopt_strings.xml |  9 +++
+ .../res/values-fr-rCA/boot_dexopt_strings.xml |  9 +++
+ .../res/res/values-fr/boot_dexopt_strings.xml |  9 +++
+ .../res/res/values-gl/boot_dexopt_strings.xml |  9 +++
+ .../res/res/values-gu/boot_dexopt_strings.xml |  9 +++
+ .../res/res/values-hi/boot_dexopt_strings.xml |  9 +++
+ .../res/res/values-hr/boot_dexopt_strings.xml |  9 +++
+ .../res/res/values-hu/boot_dexopt_strings.xml |  9 +++
+ .../res/res/values-hy/boot_dexopt_strings.xml |  9 +++
+ .../res/res/values-in/boot_dexopt_strings.xml |  9 +++
+ .../res/res/values-is/boot_dexopt_strings.xml |  9 +++
+ .../res/res/values-it/boot_dexopt_strings.xml |  9 +++
+ .../res/res/values-iw/boot_dexopt_strings.xml |  9 +++
+ .../res/res/values-ja/boot_dexopt_strings.xml |  9 +++
+ .../res/res/values-ka/boot_dexopt_strings.xml |  9 +++
+ .../res/res/values-kk/boot_dexopt_strings.xml |  9 +++
+ .../res/res/values-km/boot_dexopt_strings.xml |  9 +++
+ .../res/res/values-kn/boot_dexopt_strings.xml |  9 +++
+ .../res/res/values-ko/boot_dexopt_strings.xml |  9 +++
+ .../res/res/values-ky/boot_dexopt_strings.xml |  9 +++
+ .../res/res/values-lo/boot_dexopt_strings.xml |  9 +++
+ .../res/res/values-lt/boot_dexopt_strings.xml |  9 +++
+ .../res/res/values-lv/boot_dexopt_strings.xml |  9 +++
+ .../res/res/values-mk/boot_dexopt_strings.xml |  9 +++
+ .../res/res/values-ml/boot_dexopt_strings.xml |  9 +++
+ .../res/res/values-mn/boot_dexopt_strings.xml |  9 +++
+ .../res/res/values-mr/boot_dexopt_strings.xml |  9 +++
+ .../res/res/values-ms/boot_dexopt_strings.xml |  9 +++
+ .../res/res/values-my/boot_dexopt_strings.xml |  9 +++
+ .../res/res/values-nb/boot_dexopt_strings.xml |  9 +++
+ .../res/res/values-ne/boot_dexopt_strings.xml |  9 +++
+ .../res/res/values-nl/boot_dexopt_strings.xml |  9 +++
+ .../res/res/values-or/boot_dexopt_strings.xml |  9 +++
+ .../res/res/values-pa/boot_dexopt_strings.xml |  9 +++
+ .../res/res/values-pl/boot_dexopt_strings.xml |  9 +++
+ .../res/values-pt-rBR/boot_dexopt_strings.xml |  9 +++
+ .../res/values-pt-rPT/boot_dexopt_strings.xml |  9 +++
+ .../res/res/values-pt/boot_dexopt_strings.xml |  9 +++
+ .../res/res/values-ro/boot_dexopt_strings.xml |  9 +++
+ .../res/res/values-ru/boot_dexopt_strings.xml |  9 +++
+ .../res/res/values-si/boot_dexopt_strings.xml |  9 +++
+ .../res/res/values-sk/boot_dexopt_strings.xml |  9 +++
+ .../res/res/values-sl/boot_dexopt_strings.xml |  9 +++
+ .../res/res/values-sq/boot_dexopt_strings.xml |  9 +++
+ .../res/res/values-sr/boot_dexopt_strings.xml |  9 +++
+ .../res/res/values-sv/boot_dexopt_strings.xml |  9 +++
+ .../res/res/values-sw/boot_dexopt_strings.xml |  9 +++
+ .../res/res/values-ta/boot_dexopt_strings.xml |  9 +++
+ .../res/res/values-te/boot_dexopt_strings.xml |  9 +++
+ .../res/res/values-th/boot_dexopt_strings.xml |  9 +++
+ .../res/res/values-tl/boot_dexopt_strings.xml |  9 +++
+ .../res/res/values-tr/boot_dexopt_strings.xml |  9 +++
+ .../res/res/values-uk/boot_dexopt_strings.xml |  9 +++
+ .../res/res/values-ur/boot_dexopt_strings.xml |  9 +++
+ .../res/res/values-uz/boot_dexopt_strings.xml |  9 +++
+ .../res/res/values-vi/boot_dexopt_strings.xml |  9 +++
+ .../res/values-zh-rCN/boot_dexopt_strings.xml |  9 +++
+ .../res/values-zh-rHK/boot_dexopt_strings.xml |  9 +++
+ .../res/values-zh-rTW/boot_dexopt_strings.xml |  9 +++
+ .../res/res/values-zu/boot_dexopt_strings.xml |  9 +++
+ core/res/res/values/boot_dexopt_strings.xml   | 11 ++++
  core/res/res/values/symbols.xml               |  3 +
  proto/src/system_messages.proto               |  6 +-
  .../NotificationManagerService.java           |  4 +-
  .../com/android/server/pm/DexOptHelper.java   | 59 +++++++++++++++++++
- 6 files changed, 77 insertions(+), 2 deletions(-)
+ 89 files changed, 837 insertions(+), 2 deletions(-)
+ create mode 100644 core/res/res/values-af/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-am/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-ar/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-as/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-az/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-b+sr+Latn/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-be/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-bg/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-bn/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-bs/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-ca/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-cs/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-da/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-de/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-el/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-en-rAU/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-en-rCA/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-en-rGB/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-en-rIN/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-es-rUS/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-es/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-et/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-eu/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-fa/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-fi/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-fr-rCA/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-fr/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-gl/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-gu/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-hi/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-hr/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-hu/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-hy/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-in/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-is/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-it/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-iw/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-ja/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-ka/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-kk/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-km/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-kn/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-ko/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-ky/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-lo/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-lt/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-lv/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-mk/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-ml/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-mn/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-mr/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-ms/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-my/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-nb/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-ne/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-nl/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-or/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-pa/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-pl/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-pt-rBR/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-pt-rPT/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-pt/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-ro/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-ru/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-si/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-sk/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-sl/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-sq/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-sr/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-sv/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-sw/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-ta/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-te/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-th/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-tl/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-tr/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-uk/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-ur/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-uz/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-vi/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-zh-rCN/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-zh-rHK/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-zh-rTW/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values-zu/boot_dexopt_strings.xml
+ create mode 100644 core/res/res/values/boot_dexopt_strings.xml
 
-diff --git a/core/res/res/values-tr/strings.xml b/core/res/res/values-tr/strings.xml
-index 567abaf..29444f8 100644
---- a/core/res/res/values-tr/strings.xml
-+++ b/core/res/res/values-tr/strings.xml
-@@ -2820,4 +2820,6 @@
-     <string name="pcc_egress_reminder_action_do_not_show_again" msgid="1855877441764827510">"Tekrar gösterme"</string>
-     <string name="cross_device_trust_title" msgid="1529536332528805913">"Cihazlar Arası Güven"</string>
-     <string name="cross_device_trust_summary" msgid="1056357265098044705">"Cihazlar arası güven aracısı"</string>
-+    <string name="boot_dexopt_notification_title">"Uygulamalar optimize ediliyor"</string>
-+    <string name="boot_dexopt_notification_text">"Bu işlem bitene kadar uygulamalar yavaş olabilir"</string>
- </resources>
-diff --git a/core/res/res/values/strings.xml b/core/res/res/values/strings.xml
-index 013a08b..713d760 100644
---- a/core/res/res/values/strings.xml
-+++ b/core/res/res/values/strings.xml
-@@ -7556,4 +7556,9 @@
-     <string name="cross_device_trust_title">Cross-Device Trust</string>
-     <!-- Summary of CrossDeviceTrustAgentService. [CHAR LIMIT=NONE] -->
-     <string name="cross_device_trust_summary">Cross-device trust agent</string>
-+
+diff --git a/core/res/res/values-af/boot_dexopt_strings.xml b/core/res/res/values-af/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..9add15c
+--- /dev/null
++++ b/core/res/res/values-af/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">Programme word geoptimeer</string>
++    <string name="boot_dexopt_notification_text">Programme kan stadiger wees totdat dit klaar is</string>
++</resources>
+diff --git a/core/res/res/values-am/boot_dexopt_strings.xml b/core/res/res/values-am/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..0dad490
+--- /dev/null
++++ b/core/res/res/values-am/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">መተግበሪያዎች በመሻሻል ላይ ናቸው</string>
++    <string name="boot_dexopt_notification_text">ይህ እስኪጠናቀቅ መተግበሪያዎች ቀርፋፋ ሊሆኑ ይችላሉ</string>
++</resources>
+diff --git a/core/res/res/values-ar/boot_dexopt_strings.xml b/core/res/res/values-ar/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..ae440af
+--- /dev/null
++++ b/core/res/res/values-ar/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">جارٍ تحسين التطبيقات</string>
++    <string name="boot_dexopt_notification_text">قد تكون التطبيقات أبطأ إلى أن تنتهي العملية</string>
++</resources>
+diff --git a/core/res/res/values-as/boot_dexopt_strings.xml b/core/res/res/values-as/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..5e715da
+--- /dev/null
++++ b/core/res/res/values-as/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">এপ অপ্টিমাইজ কৰা হৈছে</string>
++    <string name="boot_dexopt_notification_text">ই শেষ নোহোৱালৈকে এপবোৰ লেহেমীয়া হ’ব পাৰে</string>
++</resources>
+diff --git a/core/res/res/values-az/boot_dexopt_strings.xml b/core/res/res/values-az/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..c7a064f
+--- /dev/null
++++ b/core/res/res/values-az/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">Tətbiqlər optimallaşdırılır</string>
++    <string name="boot_dexopt_notification_text">Bu bitənə qədər tətbiqlər yavaş ola bilər</string>
++</resources>
+diff --git a/core/res/res/values-b+sr+Latn/boot_dexopt_strings.xml b/core/res/res/values-b+sr+Latn/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..3562c98
+--- /dev/null
++++ b/core/res/res/values-b+sr+Latn/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">Optimizacija aplikacija je u toku</string>
++    <string name="boot_dexopt_notification_text">Aplikacije mogu biti sporije dok se ovo ne završi</string>
++</resources>
+diff --git a/core/res/res/values-be/boot_dexopt_strings.xml b/core/res/res/values-be/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..e116639
+--- /dev/null
++++ b/core/res/res/values-be/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">Праграмы аптымізуюцца</string>
++    <string name="boot_dexopt_notification_text">Праграмы могуць працаваць павольней, пакуль гэта не завершыцца</string>
++</resources>
+diff --git a/core/res/res/values-bg/boot_dexopt_strings.xml b/core/res/res/values-bg/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..7203b71
+--- /dev/null
++++ b/core/res/res/values-bg/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">Приложенията се оптимизират</string>
++    <string name="boot_dexopt_notification_text">Приложенията може да са по-бавни, докато това приключи</string>
++</resources>
+diff --git a/core/res/res/values-bn/boot_dexopt_strings.xml b/core/res/res/values-bn/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..2fcddda
+--- /dev/null
++++ b/core/res/res/values-bn/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">অ্যাপ অপ্টিমাইজ করা হচ্ছে</string>
++    <string name="boot_dexopt_notification_text">এটি শেষ না হওয়া পর্যন্ত অ্যাপ ধীর হতে পারে</string>
++</resources>
+diff --git a/core/res/res/values-bs/boot_dexopt_strings.xml b/core/res/res/values-bs/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..3562c98
+--- /dev/null
++++ b/core/res/res/values-bs/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">Optimizacija aplikacija je u toku</string>
++    <string name="boot_dexopt_notification_text">Aplikacije mogu biti sporije dok se ovo ne završi</string>
++</resources>
+diff --git a/core/res/res/values-ca/boot_dexopt_strings.xml b/core/res/res/values-ca/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..5158f82
+--- /dev/null
++++ b/core/res/res/values-ca/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">S\'estan optimitzant les aplicacions</string>
++    <string name="boot_dexopt_notification_text">Les aplicacions poden anar més lentes fins que acabi</string>
++</resources>
+diff --git a/core/res/res/values-cs/boot_dexopt_strings.xml b/core/res/res/values-cs/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..b79ebbb
+--- /dev/null
++++ b/core/res/res/values-cs/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">Optimalizace aplikací</string>
++    <string name="boot_dexopt_notification_text">Aplikace mohou být do dokončení pomalejší</string>
++</resources>
+diff --git a/core/res/res/values-da/boot_dexopt_strings.xml b/core/res/res/values-da/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..4078d20
+--- /dev/null
++++ b/core/res/res/values-da/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">Optimerer apps</string>
++    <string name="boot_dexopt_notification_text">Apps kan være langsommere, indtil det er færdigt</string>
++</resources>
+diff --git a/core/res/res/values-de/boot_dexopt_strings.xml b/core/res/res/values-de/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..9e8f5be
+--- /dev/null
++++ b/core/res/res/values-de/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">Apps werden optimiert</string>
++    <string name="boot_dexopt_notification_text">Apps können langsamer sein, bis der Vorgang abgeschlossen ist</string>
++</resources>
+diff --git a/core/res/res/values-el/boot_dexopt_strings.xml b/core/res/res/values-el/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..560432c
+--- /dev/null
++++ b/core/res/res/values-el/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">Βελτιστοποίηση εφαρμογών</string>
++    <string name="boot_dexopt_notification_text">Οι εφαρμογές μπορεί να είναι πιο αργές μέχρι να ολοκληρωθεί</string>
++</resources>
+diff --git a/core/res/res/values-en-rAU/boot_dexopt_strings.xml b/core/res/res/values-en-rAU/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..f61d1fd
+--- /dev/null
++++ b/core/res/res/values-en-rAU/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">Optimising apps</string>
++    <string name="boot_dexopt_notification_text">Apps may be slower until this finishes</string>
++</resources>
+diff --git a/core/res/res/values-en-rCA/boot_dexopt_strings.xml b/core/res/res/values-en-rCA/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..83868b1
+--- /dev/null
++++ b/core/res/res/values-en-rCA/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">Optimizing apps</string>
++    <string name="boot_dexopt_notification_text">Apps may be slower until this finishes</string>
++</resources>
+diff --git a/core/res/res/values-en-rGB/boot_dexopt_strings.xml b/core/res/res/values-en-rGB/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..f61d1fd
+--- /dev/null
++++ b/core/res/res/values-en-rGB/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">Optimising apps</string>
++    <string name="boot_dexopt_notification_text">Apps may be slower until this finishes</string>
++</resources>
+diff --git a/core/res/res/values-en-rIN/boot_dexopt_strings.xml b/core/res/res/values-en-rIN/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..f61d1fd
+--- /dev/null
++++ b/core/res/res/values-en-rIN/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">Optimising apps</string>
++    <string name="boot_dexopt_notification_text">Apps may be slower until this finishes</string>
++</resources>
+diff --git a/core/res/res/values-es-rUS/boot_dexopt_strings.xml b/core/res/res/values-es-rUS/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..2569cbb
+--- /dev/null
++++ b/core/res/res/values-es-rUS/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">Optimizando apps</string>
++    <string name="boot_dexopt_notification_text">Las apps pueden ir más lentas hasta que termine</string>
++</resources>
+diff --git a/core/res/res/values-es/boot_dexopt_strings.xml b/core/res/res/values-es/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..2569cbb
+--- /dev/null
++++ b/core/res/res/values-es/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">Optimizando apps</string>
++    <string name="boot_dexopt_notification_text">Las apps pueden ir más lentas hasta que termine</string>
++</resources>
+diff --git a/core/res/res/values-et/boot_dexopt_strings.xml b/core/res/res/values-et/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..3902b4a
+--- /dev/null
++++ b/core/res/res/values-et/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">Rakendusi optimeeritakse</string>
++    <string name="boot_dexopt_notification_text">Rakendused võivad olla aeglasemad, kuni see lõpeb</string>
++</resources>
+diff --git a/core/res/res/values-eu/boot_dexopt_strings.xml b/core/res/res/values-eu/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..3cbcd6b
+--- /dev/null
++++ b/core/res/res/values-eu/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">Aplikazioak optimizatzen</string>
++    <string name="boot_dexopt_notification_text">Aplikazioak mantsoagoak izan daitezke amaitu arte</string>
++</resources>
+diff --git a/core/res/res/values-fa/boot_dexopt_strings.xml b/core/res/res/values-fa/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..95bdc5b
+--- /dev/null
++++ b/core/res/res/values-fa/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">در حال بهینه‌سازی برنامه‌ها</string>
++    <string name="boot_dexopt_notification_text">تا پایان این کار ممکن است برنامه‌ها کندتر باشند</string>
++</resources>
+diff --git a/core/res/res/values-fi/boot_dexopt_strings.xml b/core/res/res/values-fi/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..f905e33
+--- /dev/null
++++ b/core/res/res/values-fi/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">Optimoidaan sovelluksia</string>
++    <string name="boot_dexopt_notification_text">Sovellukset voivat olla hitaampia, kunnes tämä on valmis</string>
++</resources>
+diff --git a/core/res/res/values-fr-rCA/boot_dexopt_strings.xml b/core/res/res/values-fr-rCA/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..7e6d394
+--- /dev/null
++++ b/core/res/res/values-fr-rCA/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">Optimisation des applications en cours</string>
++    <string name="boot_dexopt_notification_text">Les applications peuvent être plus lentes jusqu\'à la fin</string>
++</resources>
+diff --git a/core/res/res/values-fr/boot_dexopt_strings.xml b/core/res/res/values-fr/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..7e6d394
+--- /dev/null
++++ b/core/res/res/values-fr/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">Optimisation des applications en cours</string>
++    <string name="boot_dexopt_notification_text">Les applications peuvent être plus lentes jusqu\'à la fin</string>
++</resources>
+diff --git a/core/res/res/values-gl/boot_dexopt_strings.xml b/core/res/res/values-gl/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..08d2572
+--- /dev/null
++++ b/core/res/res/values-gl/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">Optimizando aplicacións</string>
++    <string name="boot_dexopt_notification_text">As aplicacións poden ir máis lentas ata que remate</string>
++</resources>
+diff --git a/core/res/res/values-gu/boot_dexopt_strings.xml b/core/res/res/values-gu/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..e56c6ab
+--- /dev/null
++++ b/core/res/res/values-gu/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">ઍપ ઑપ્ટિમાઇઝ થઈ રહી છે</string>
++    <string name="boot_dexopt_notification_text">આ પૂર્ણ ન થાય ત્યાં સુધી ઍપ ધીમી હોઈ શકે છે</string>
++</resources>
+diff --git a/core/res/res/values-hi/boot_dexopt_strings.xml b/core/res/res/values-hi/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..457e5a9
+--- /dev/null
++++ b/core/res/res/values-hi/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">ऐप ऑप्टिमाइज़ किए जा रहे हैं</string>
++    <string name="boot_dexopt_notification_text">इसके पूरा होने तक ऐप धीमे चल सकते हैं</string>
++</resources>
+diff --git a/core/res/res/values-hr/boot_dexopt_strings.xml b/core/res/res/values-hr/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..e011f1f
+--- /dev/null
++++ b/core/res/res/values-hr/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">Optimizacija aplikacija u tijeku</string>
++    <string name="boot_dexopt_notification_text">Aplikacije mogu biti sporije dok se ovo ne završi</string>
++</resources>
+diff --git a/core/res/res/values-hu/boot_dexopt_strings.xml b/core/res/res/values-hu/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..53de06d
+--- /dev/null
++++ b/core/res/res/values-hu/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">Alkalmazások optimalizálása</string>
++    <string name="boot_dexopt_notification_text">Az alkalmazások lassabbak lehetnek, amíg ez be nem fejeződik</string>
++</resources>
+diff --git a/core/res/res/values-hy/boot_dexopt_strings.xml b/core/res/res/values-hy/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..e9279a0
+--- /dev/null
++++ b/core/res/res/values-hy/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">Հավելվածները օպտիմալացվում են</string>
++    <string name="boot_dexopt_notification_text">Մինչև ավարտը հավելվածները կարող են դանդաղ աշխատել</string>
++</resources>
+diff --git a/core/res/res/values-in/boot_dexopt_strings.xml b/core/res/res/values-in/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..1c0e633
+--- /dev/null
++++ b/core/res/res/values-in/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">Mengoptimalkan aplikasi</string>
++    <string name="boot_dexopt_notification_text">Aplikasi mungkin lebih lambat sampai selesai</string>
++</resources>
+diff --git a/core/res/res/values-is/boot_dexopt_strings.xml b/core/res/res/values-is/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..008adc6
+--- /dev/null
++++ b/core/res/res/values-is/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">Fínstilli forrit</string>
++    <string name="boot_dexopt_notification_text">Forrit gætu verið hægari þar til þessu lýkur</string>
++</resources>
+diff --git a/core/res/res/values-it/boot_dexopt_strings.xml b/core/res/res/values-it/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..b1c36fa
+--- /dev/null
++++ b/core/res/res/values-it/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">Ottimizzazione delle app in corso</string>
++    <string name="boot_dexopt_notification_text">Le app potrebbero essere più lente fino al termine</string>
++</resources>
+diff --git a/core/res/res/values-iw/boot_dexopt_strings.xml b/core/res/res/values-iw/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..10f4095
+--- /dev/null
++++ b/core/res/res/values-iw/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">מתבצעת אופטימיזציה של אפליקציות</string>
++    <string name="boot_dexopt_notification_text">ייתכן שאפליקציות יפעלו לאט יותר עד לסיום</string>
++</resources>
+diff --git a/core/res/res/values-ja/boot_dexopt_strings.xml b/core/res/res/values-ja/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..0414bbd
+--- /dev/null
++++ b/core/res/res/values-ja/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">アプリを最適化しています</string>
++    <string name="boot_dexopt_notification_text">完了するまでアプリの動作が遅くなることがあります</string>
++</resources>
+diff --git a/core/res/res/values-ka/boot_dexopt_strings.xml b/core/res/res/values-ka/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..e8f5581
+--- /dev/null
++++ b/core/res/res/values-ka/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">მიმდინარეობს აპების ოპტიმიზაცია</string>
++    <string name="boot_dexopt_notification_text">დასრულებამდე აპები შეიძლება უფრო ნელა მუშაობდეს</string>
++</resources>
+diff --git a/core/res/res/values-kk/boot_dexopt_strings.xml b/core/res/res/values-kk/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..253280e
+--- /dev/null
++++ b/core/res/res/values-kk/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">Қолданбалар оңтайландырылуда</string>
++    <string name="boot_dexopt_notification_text">Бұл аяқталғанша қолданбалар баяу жұмыс істеуі мүмкін</string>
++</resources>
+diff --git a/core/res/res/values-km/boot_dexopt_strings.xml b/core/res/res/values-km/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..bae4207
+--- /dev/null
++++ b/core/res/res/values-km/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">កំពុងបង្កើនប្រសិទ្ធភាពកម្មវិធី</string>
++    <string name="boot_dexopt_notification_text">កម្មវិធីអាចយឺតរហូតដល់ដំណើរការនេះបញ្ចប់</string>
++</resources>
+diff --git a/core/res/res/values-kn/boot_dexopt_strings.xml b/core/res/res/values-kn/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..c726f9e
+--- /dev/null
++++ b/core/res/res/values-kn/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">ಆ್ಯಪ್‌ಗಳನ್ನು ಆಪ್ಟಿಮೈಸ್ ಮಾಡಲಾಗುತ್ತಿದೆ</string>
++    <string name="boot_dexopt_notification_text">ಇದು ಮುಗಿಯುವವರೆಗೆ ಆ್ಯಪ್‌ಗಳು ನಿಧಾನವಾಗಿರಬಹುದು</string>
++</resources>
+diff --git a/core/res/res/values-ko/boot_dexopt_strings.xml b/core/res/res/values-ko/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..d60cb1d
+--- /dev/null
++++ b/core/res/res/values-ko/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">앱 최적화 중</string>
++    <string name="boot_dexopt_notification_text">완료될 때까지 앱이 느려질 수 있습니다</string>
++</resources>
+diff --git a/core/res/res/values-ky/boot_dexopt_strings.xml b/core/res/res/values-ky/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..6eb1289
+--- /dev/null
++++ b/core/res/res/values-ky/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">Колдонмолор оптималдаштырылууда</string>
++    <string name="boot_dexopt_notification_text">Бул аяктамайынча колдонмолор жайыраак иштеши мүмкүн</string>
++</resources>
+diff --git a/core/res/res/values-lo/boot_dexopt_strings.xml b/core/res/res/values-lo/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..1be7546
+--- /dev/null
++++ b/core/res/res/values-lo/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">ກຳລັງເພີ່ມປະສິດທິພາບແອັບ</string>
++    <string name="boot_dexopt_notification_text">ແອັບອາດຊ້າລົງຈົນກວ່າຈະສຳເລັດ</string>
++</resources>
+diff --git a/core/res/res/values-lt/boot_dexopt_strings.xml b/core/res/res/values-lt/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..e2b9643
+--- /dev/null
++++ b/core/res/res/values-lt/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">Optimizuojamos programos</string>
++    <string name="boot_dexopt_notification_text">Kol tai nebaigta, programos gali veikti lėčiau</string>
++</resources>
+diff --git a/core/res/res/values-lv/boot_dexopt_strings.xml b/core/res/res/values-lv/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..f1aa02e
+--- /dev/null
++++ b/core/res/res/values-lv/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">Notiek lietotņu optimizēšana</string>
++    <string name="boot_dexopt_notification_text">Līdz beigām lietotnes var darboties lēnāk</string>
++</resources>
+diff --git a/core/res/res/values-mk/boot_dexopt_strings.xml b/core/res/res/values-mk/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..981684e
+--- /dev/null
++++ b/core/res/res/values-mk/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">Апликациите се оптимизираат</string>
++    <string name="boot_dexopt_notification_text">Апликациите може да бидат побавни додека не заврши</string>
++</resources>
+diff --git a/core/res/res/values-ml/boot_dexopt_strings.xml b/core/res/res/values-ml/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..e695763
+--- /dev/null
++++ b/core/res/res/values-ml/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">ആപ്പുകൾ ഒപ്റ്റിമൈസ് ചെയ്യുന്നു</string>
++    <string name="boot_dexopt_notification_text">ഇത് പൂർത്തിയാകുന്നതുവരെ ആപ്പുകൾ വേഗത കുറഞ്ഞേക്കാം</string>
++</resources>
+diff --git a/core/res/res/values-mn/boot_dexopt_strings.xml b/core/res/res/values-mn/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..0efc4c8
+--- /dev/null
++++ b/core/res/res/values-mn/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">Аппуудыг оновчилж байна</string>
++    <string name="boot_dexopt_notification_text">Энэ дуустал аппууд удаан ажиллаж магадгүй</string>
++</resources>
+diff --git a/core/res/res/values-mr/boot_dexopt_strings.xml b/core/res/res/values-mr/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..6d2bda5
+--- /dev/null
++++ b/core/res/res/values-mr/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">अ‍ॅप्स ऑप्टिमाइझ केली जात आहेत</string>
++    <string name="boot_dexopt_notification_text">हे पूर्ण होईपर्यंत अ‍ॅप्स हळू चालू शकतात</string>
++</resources>
+diff --git a/core/res/res/values-ms/boot_dexopt_strings.xml b/core/res/res/values-ms/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..89d6d9f
+--- /dev/null
++++ b/core/res/res/values-ms/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">Mengoptimumkan apl</string>
++    <string name="boot_dexopt_notification_text">Apl mungkin lebih perlahan sehingga ini selesai</string>
++</resources>
+diff --git a/core/res/res/values-my/boot_dexopt_strings.xml b/core/res/res/values-my/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..7a17575
+--- /dev/null
++++ b/core/res/res/values-my/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">အက်ပ်များကို ကောင်းမွန်အောင်လုပ်နေသည်</string>
++    <string name="boot_dexopt_notification_text">ဤလုပ်ငန်းမပြီးမချင်း အက်ပ်များ နှေးနိုင်သည်</string>
++</resources>
+diff --git a/core/res/res/values-nb/boot_dexopt_strings.xml b/core/res/res/values-nb/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..32fcb95
+--- /dev/null
++++ b/core/res/res/values-nb/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">Optimaliserer apper</string>
++    <string name="boot_dexopt_notification_text">Apper kan gå tregere til dette er ferdig</string>
++</resources>
+diff --git a/core/res/res/values-ne/boot_dexopt_strings.xml b/core/res/res/values-ne/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..7ad2a1b
+--- /dev/null
++++ b/core/res/res/values-ne/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">एपहरू अप्टिमाइज गरिँदै छन्</string>
++    <string name="boot_dexopt_notification_text">यो सकिनेसम्म एपहरू ढिला हुन सक्छन्</string>
++</resources>
+diff --git a/core/res/res/values-nl/boot_dexopt_strings.xml b/core/res/res/values-nl/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..3161bf8
+--- /dev/null
++++ b/core/res/res/values-nl/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">Apps optimaliseren</string>
++    <string name="boot_dexopt_notification_text">Apps kunnen trager zijn totdat dit klaar is</string>
++</resources>
+diff --git a/core/res/res/values-or/boot_dexopt_strings.xml b/core/res/res/values-or/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..86eb4fe
+--- /dev/null
++++ b/core/res/res/values-or/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">ଆପଗୁଡ଼ିକୁ ଅପ୍ଟିମାଇଜ କରାଯାଉଛି</string>
++    <string name="boot_dexopt_notification_text">ଏହା ସମାପ୍ତ ନହେବା ପର୍ଯ୍ୟନ୍ତ ଆପଗୁଡ଼ିକ ମନ୍ଥର ହୋଇପାରେ</string>
++</resources>
+diff --git a/core/res/res/values-pa/boot_dexopt_strings.xml b/core/res/res/values-pa/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..1338254
+--- /dev/null
++++ b/core/res/res/values-pa/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">ਐਪਾਂ ਨੂੰ ਅਨੁਕੂਲ ਬਣਾਇਆ ਜਾ ਰਿਹਾ ਹੈ</string>
++    <string name="boot_dexopt_notification_text">ਇਹ ਪੂਰਾ ਹੋਣ ਤੱਕ ਐਪਾਂ ਹੌਲੀ ਹੋ ਸਕਦੀਆਂ ਹਨ</string>
++</resources>
+diff --git a/core/res/res/values-pl/boot_dexopt_strings.xml b/core/res/res/values-pl/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..7d8ec99
+--- /dev/null
++++ b/core/res/res/values-pl/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">Optymalizowanie aplikacji</string>
++    <string name="boot_dexopt_notification_text">Do czasu zakończenia aplikacje mogą działać wolniej</string>
++</resources>
+diff --git a/core/res/res/values-pt-rBR/boot_dexopt_strings.xml b/core/res/res/values-pt-rBR/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..8771ac0
+--- /dev/null
++++ b/core/res/res/values-pt-rBR/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">Otimizando apps</string>
++    <string name="boot_dexopt_notification_text">Os apps podem ficar mais lentos até a conclusão</string>
++</resources>
+diff --git a/core/res/res/values-pt-rPT/boot_dexopt_strings.xml b/core/res/res/values-pt-rPT/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..e200065
+--- /dev/null
++++ b/core/res/res/values-pt-rPT/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">A otimizar aplicações</string>
++    <string name="boot_dexopt_notification_text">As aplicações podem ficar mais lentas até à conclusão</string>
++</resources>
+diff --git a/core/res/res/values-pt/boot_dexopt_strings.xml b/core/res/res/values-pt/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..8771ac0
+--- /dev/null
++++ b/core/res/res/values-pt/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">Otimizando apps</string>
++    <string name="boot_dexopt_notification_text">Os apps podem ficar mais lentos até a conclusão</string>
++</resources>
+diff --git a/core/res/res/values-ro/boot_dexopt_strings.xml b/core/res/res/values-ro/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..092adcc
+--- /dev/null
++++ b/core/res/res/values-ro/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">Se optimizează aplicațiile</string>
++    <string name="boot_dexopt_notification_text">Aplicațiile pot fi mai lente până se termină</string>
++</resources>
+diff --git a/core/res/res/values-ru/boot_dexopt_strings.xml b/core/res/res/values-ru/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..db7cc57
+--- /dev/null
++++ b/core/res/res/values-ru/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">Оптимизация приложений</string>
++    <string name="boot_dexopt_notification_text">Пока процесс не завершится, приложения могут работать медленнее</string>
++</resources>
+diff --git a/core/res/res/values-si/boot_dexopt_strings.xml b/core/res/res/values-si/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..4a6f5ad
+--- /dev/null
++++ b/core/res/res/values-si/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">යෙදුම් ප්‍රශස්ත කරමින්</string>
++    <string name="boot_dexopt_notification_text">මෙය අවසන් වන තෙක් යෙදුම් මන්දගාමී විය හැක</string>
++</resources>
+diff --git a/core/res/res/values-sk/boot_dexopt_strings.xml b/core/res/res/values-sk/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..b7ae5dd
+--- /dev/null
++++ b/core/res/res/values-sk/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">Optimalizujú sa aplikácie</string>
++    <string name="boot_dexopt_notification_text">Aplikácie môžu byť do dokončenia pomalšie</string>
++</resources>
+diff --git a/core/res/res/values-sl/boot_dexopt_strings.xml b/core/res/res/values-sl/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..28e6bdc
+--- /dev/null
++++ b/core/res/res/values-sl/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">Optimiziranje aplikacij</string>
++    <string name="boot_dexopt_notification_text">Aplikacije so lahko počasnejše, dokler se ne konča</string>
++</resources>
+diff --git a/core/res/res/values-sq/boot_dexopt_strings.xml b/core/res/res/values-sq/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..a632530
+--- /dev/null
++++ b/core/res/res/values-sq/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">Aplikacionet po optimizohen</string>
++    <string name="boot_dexopt_notification_text">Aplikacionet mund të jenë më të ngadalta deri sa të përfundojë</string>
++</resources>
+diff --git a/core/res/res/values-sr/boot_dexopt_strings.xml b/core/res/res/values-sr/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..f148376
+--- /dev/null
++++ b/core/res/res/values-sr/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">Оптимизација апликација је у току</string>
++    <string name="boot_dexopt_notification_text">Апликације могу бити спорије док се ово не заврши</string>
++</resources>
+diff --git a/core/res/res/values-sv/boot_dexopt_strings.xml b/core/res/res/values-sv/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..2a24de8
+--- /dev/null
++++ b/core/res/res/values-sv/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">Optimerar appar</string>
++    <string name="boot_dexopt_notification_text">Appar kan vara långsammare tills det är klart</string>
++</resources>
+diff --git a/core/res/res/values-sw/boot_dexopt_strings.xml b/core/res/res/values-sw/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..5140ae4
+--- /dev/null
++++ b/core/res/res/values-sw/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">Inaboresha programu</string>
++    <string name="boot_dexopt_notification_text">Programu zinaweza kuwa polepole hadi hili likamilike</string>
++</resources>
+diff --git a/core/res/res/values-ta/boot_dexopt_strings.xml b/core/res/res/values-ta/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..f9ec1a2
+--- /dev/null
++++ b/core/res/res/values-ta/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">ஆப்ஸ் மேம்படுத்தப்படுகிறது</string>
++    <string name="boot_dexopt_notification_text">இது முடியும் வரை ஆப்ஸ் மெதுவாக இருக்கலாம்</string>
++</resources>
+diff --git a/core/res/res/values-te/boot_dexopt_strings.xml b/core/res/res/values-te/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..c7c1b69
+--- /dev/null
++++ b/core/res/res/values-te/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">యాప్‌లను ఆప్టిమైజ్ చేస్తోంది</string>
++    <string name="boot_dexopt_notification_text">ఇది పూర్తయ్యే వరకు యాప్‌లు నెమ్మదిగా ఉండవచ్చు</string>
++</resources>
+diff --git a/core/res/res/values-th/boot_dexopt_strings.xml b/core/res/res/values-th/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..bdefb54
+--- /dev/null
++++ b/core/res/res/values-th/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">กำลังเพิ่มประสิทธิภาพแอป</string>
++    <string name="boot_dexopt_notification_text">แอปอาจช้าลงจนกว่าจะเสร็จ</string>
++</resources>
+diff --git a/core/res/res/values-tl/boot_dexopt_strings.xml b/core/res/res/values-tl/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..a0a6d8f
+--- /dev/null
++++ b/core/res/res/values-tl/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">Ino-optimize ang mga app</string>
++    <string name="boot_dexopt_notification_text">Maaaring mas mabagal ang mga app hanggang matapos ito</string>
++</resources>
+diff --git a/core/res/res/values-tr/boot_dexopt_strings.xml b/core/res/res/values-tr/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..574f303
+--- /dev/null
++++ b/core/res/res/values-tr/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">Uygulamalar optimize ediliyor</string>
++    <string name="boot_dexopt_notification_text">Bu işlem bitene kadar uygulamalar yavaş olabilir</string>
++</resources>
+diff --git a/core/res/res/values-uk/boot_dexopt_strings.xml b/core/res/res/values-uk/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..2293041
+--- /dev/null
++++ b/core/res/res/values-uk/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">Оптимізація додатків</string>
++    <string name="boot_dexopt_notification_text">Доки це не завершиться, додатки можуть працювати повільніше</string>
++</resources>
+diff --git a/core/res/res/values-ur/boot_dexopt_strings.xml b/core/res/res/values-ur/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..4444df7
+--- /dev/null
++++ b/core/res/res/values-ur/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">ایپس آپٹیمائز ہو رہی ہیں</string>
++    <string name="boot_dexopt_notification_text">اس کے مکمل ہونے تک ایپس سست ہو سکتی ہیں</string>
++</resources>
+diff --git a/core/res/res/values-uz/boot_dexopt_strings.xml b/core/res/res/values-uz/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..293f377
+--- /dev/null
++++ b/core/res/res/values-uz/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">Ilovalar optimallashtirilmoqda</string>
++    <string name="boot_dexopt_notification_text">Bu tugamaguncha ilovalar sekinroq ishlashi mumkin</string>
++</resources>
+diff --git a/core/res/res/values-vi/boot_dexopt_strings.xml b/core/res/res/values-vi/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..82aa6d6
+--- /dev/null
++++ b/core/res/res/values-vi/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">Đang tối ưu hóa ứng dụng</string>
++    <string name="boot_dexopt_notification_text">Ứng dụng có thể chậm hơn cho đến khi hoàn tất</string>
++</resources>
+diff --git a/core/res/res/values-zh-rCN/boot_dexopt_strings.xml b/core/res/res/values-zh-rCN/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..33b0a98
+--- /dev/null
++++ b/core/res/res/values-zh-rCN/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">正在优化应用</string>
++    <string name="boot_dexopt_notification_text">完成前应用可能会变慢</string>
++</resources>
+diff --git a/core/res/res/values-zh-rHK/boot_dexopt_strings.xml b/core/res/res/values-zh-rHK/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..db02f55
+--- /dev/null
++++ b/core/res/res/values-zh-rHK/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">正在最佳化應用程式</string>
++    <string name="boot_dexopt_notification_text">完成前應用程式可能會變慢</string>
++</resources>
+diff --git a/core/res/res/values-zh-rTW/boot_dexopt_strings.xml b/core/res/res/values-zh-rTW/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..db02f55
+--- /dev/null
++++ b/core/res/res/values-zh-rTW/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">正在最佳化應用程式</string>
++    <string name="boot_dexopt_notification_text">完成前應用程式可能會變慢</string>
++</resources>
+diff --git a/core/res/res/values-zu/boot_dexopt_strings.xml b/core/res/res/values-zu/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..8955b4d
+--- /dev/null
++++ b/core/res/res/values-zu/boot_dexopt_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="boot_dexopt_notification_title">Kuthuthukiswa izinhlelo zokusebenza</string>
++    <string name="boot_dexopt_notification_text">Izinhlelo zokusebenza zingase zihambe kancane kuze kuphele lokhu</string>
++</resources>
+diff --git a/core/res/res/values/boot_dexopt_strings.xml b/core/res/res/values/boot_dexopt_strings.xml
+new file mode 100644
+index 0000000..ac188dc
+--- /dev/null
++++ b/core/res/res/values/boot_dexopt_strings.xml
+@@ -0,0 +1,11 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 Langsdorff
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
 +    <!-- Title of the notification shown while apps are compiled after the first boot of a build. [CHAR LIMIT=NONE] -->
 +    <string name="boot_dexopt_notification_title">Optimizing apps</string>
 +    <!-- Text of the notification shown while apps are compiled after the first boot of a build. [CHAR LIMIT=NONE] -->
 +    <string name="boot_dexopt_notification_text">Apps may be slower until this finishes</string>
- </resources>
++</resources>
 diff --git a/core/res/res/values/symbols.xml b/core/res/res/values/symbols.xml
 index 3eb56bc..f5417be 100644
 --- a/core/res/res/values/symbols.xml
