@@ -1,0 +1,152 @@
+From 2d608b6e0576683b5795487f53faede713f4d017 Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Tue, 22 Dec 2026 17:44:44 +0300
+Subject: [PATCH 3/3] Updater: add an option to overwrite a custom kernel
+
+The updater-script keeps custom boot images by default. Add a switch for
+non-A/B devices, off by default, that leaves a flag in /cache/recovery
+before rebooting so the script writes the images from the update anyway.
+
+Assisted-by: LLM
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+---
+ .../net/pixelos/ota/controller/UpdateInstaller.java | 13 +++++++++++++
+ .../pixelos/ota/data/UserPreferencesRepository.kt   | 13 +++++++++++++
+ app/src/main/java/net/pixelos/ota/misc/Constants.kt |  3 +++
+ .../pixelos/ota/preferences/PreferencesScreen.kt    | 11 +++++++++++
+ app/src/main/res/values/strings.xml                 |  2 ++
+ 5 files changed, 42 insertions(+)
+
+diff --git a/app/src/main/java/net/pixelos/ota/controller/UpdateInstaller.java b/app/src/main/java/net/pixelos/ota/controller/UpdateInstaller.java
+index 4b830b3..5516fa3 100644
+--- a/app/src/main/java/net/pixelos/ota/controller/UpdateInstaller.java
++++ b/app/src/main/java/net/pixelos/ota/controller/UpdateInstaller.java
+@@ -10,6 +10,7 @@ import android.util.Log;
+ 
+ import androidx.preference.PreferenceManager;
+ 
++import net.pixelos.ota.UpdaterApplication;
+ import net.pixelos.ota.data.Update;
+ import net.pixelos.ota.data.UpdateStatus;
+ import net.pixelos.ota.deviceinfo.DeviceInfoUtils;
+@@ -89,6 +90,7 @@ class UpdateInstaller {
+ 
+     private void installPackage(File update, String downloadId) {
+         try {
++            writeForceKernelUpdate();
+             android.os.RecoverySystem.installPackage(mContext, update);
+         } catch (IOException e) {
+             Log.e(TAG, "Could not install update", e);
+@@ -98,6 +100,17 @@ class UpdateInstaller {
+         }
+     }
+ 
++    private void writeForceKernelUpdate() throws IOException {
++        File flag = new File(Constants.FORCE_KERNEL_UPDATE_PATH);
++        if (((UpdaterApplication) mContext).getUserPreferencesRepository()
++                .getForceKernelUpdateBlocking()) {
++            Files.write(flag.toPath(), "1".getBytes());
++        } else {
++            //noinspection ResultOfMethodCallIgnored
++            flag.delete();
++        }
++    }
++
+     private synchronized void prepareForUncryptAndInstall(Update update) {
+         String uncryptFilePath = update.getFile().getAbsolutePath() + Constants.UNCRYPT_FILE_EXT;
+         File uncryptFile = new File(uncryptFilePath);
+diff --git a/app/src/main/java/net/pixelos/ota/data/UserPreferencesRepository.kt b/app/src/main/java/net/pixelos/ota/data/UserPreferencesRepository.kt
+index 4183d3a..4590610 100644
+--- a/app/src/main/java/net/pixelos/ota/data/UserPreferencesRepository.kt
++++ b/app/src/main/java/net/pixelos/ota/data/UserPreferencesRepository.kt
+@@ -37,6 +37,7 @@ private object UserPreferencesKeys {
+     val AB_PERF_MODE = booleanPreferencesKey("ab_perf_mode")
+     val AUTO_DELETE = booleanPreferencesKey("auto_delete_updates")
+     val CHECK_INTERVAL = stringPreferencesKey("check_interval")
++    val FORCE_KERNEL_UPDATE = booleanPreferencesKey("force_kernel_update")
+     val METERED_NETWORK_WARNING = booleanPreferencesKey("metered_network_warning")
+     val PERIODIC_CHECK_ENABLED = booleanPreferencesKey("periodic_check_enabled")
+     val STREAM_UPDATES = booleanPreferencesKey("stream_updates")
+@@ -120,6 +121,18 @@ class UserPreferencesRepository(context: Context) {
+         userPreferences.edit { it[UserPreferencesKeys.AUTO_DELETE] = value }
+     }
+ 
++    val forceKernelUpdateFlow: Flow<Boolean> = userPreferencesFlow.map { preferences ->
++        preferences[UserPreferencesKeys.FORCE_KERNEL_UPDATE] ?: false
++    }
++
++    suspend fun getForceKernelUpdate(): Boolean = forceKernelUpdateFlow.first()
++
++    fun getForceKernelUpdateBlocking(): Boolean = runBlocking { getForceKernelUpdate() }
++
++    suspend fun setForceKernelUpdate(value: Boolean) {
++        userPreferences.edit { it[UserPreferencesKeys.FORCE_KERNEL_UPDATE] = value }
++    }
++
+     val meteredNetworkWarningFlow: Flow<Boolean> = userPreferencesFlow.map { preferences ->
+         preferences[UserPreferencesKeys.METERED_NETWORK_WARNING] ?: true
+     }
+diff --git a/app/src/main/java/net/pixelos/ota/misc/Constants.kt b/app/src/main/java/net/pixelos/ota/misc/Constants.kt
+index 230f655..1ee4438 100644
+--- a/app/src/main/java/net/pixelos/ota/misc/Constants.kt
++++ b/app/src/main/java/net/pixelos/ota/misc/Constants.kt
+@@ -31,4 +31,7 @@ object Constants {
+      * Miscellaneous - Legacy
+      */
+     const val UNCRYPT_FILE_EXT = ".uncrypt"
++
++    /** Read by the updater-script, makes it write the kernel images unconditionally. */
++    const val FORCE_KERNEL_UPDATE_PATH = "/cache/recovery/force_kernel_update"
+ }
+diff --git a/app/src/main/java/net/pixelos/ota/preferences/PreferencesScreen.kt b/app/src/main/java/net/pixelos/ota/preferences/PreferencesScreen.kt
+index bdb6a50..6320604 100644
+--- a/app/src/main/java/net/pixelos/ota/preferences/PreferencesScreen.kt
++++ b/app/src/main/java/net/pixelos/ota/preferences/PreferencesScreen.kt
+@@ -70,6 +70,7 @@ private fun PreferencesContent(
+         batteryMonitor.currentBatteryState
+     )
+     val autoDelete by repository.autoDeleteFlow.collectAsStateWithLifecycle(true)
++    val forceKernelUpdate by repository.forceKernelUpdateFlow.collectAsStateWithLifecycle(false)
+     val streamUpdates by repository.streamUpdatesFlow.collectAsStateWithLifecycle(true)
+     val checkInterval by repository.checkIntervalFlow.collectAsStateWithLifecycle(CheckInterval.default)
+     val meteredNetworkWarning by repository.meteredNetworkWarningFlow.collectAsStateWithLifecycle(
+@@ -80,6 +81,7 @@ private fun PreferencesContent(
+ 
+     val autoUpdatesCheckSummary = stringResource(R.string.menu_auto_updates_check_summary)
+     val autoDeleteUpdatesSummary = stringResource(R.string.menu_auto_delete_updates_summary)
++    val forceKernelUpdateSummary = stringResource(R.string.menu_force_kernel_update_summary)
+     val streamUpdatesSummary = stringResource(R.string.menu_stream_updates_summary)
+     val meteredNetworkWarningSummary = stringResource(R.string.menu_metered_network_warning_summary)
+     val abPerfModeSummary = stringResource(R.string.menu_ab_perf_mode_summary)
+@@ -149,6 +151,15 @@ private fun PreferencesContent(
+                     coroutineScope.launch { repository.setAutoDelete(value) }
+                 }
+             })
++
++            SwitchPreference(object : SwitchPreferenceModel {
++                override val title = stringResource(R.string.menu_force_kernel_update)
++                override val summary = { forceKernelUpdateSummary }
++                override val checked = { forceKernelUpdate }
++                override val onCheckedChange: (Boolean) -> Unit = { value ->
++                    coroutineScope.launch { repository.setForceKernelUpdate(value) }
++                }
++            })
+         }
+ 
+         SwitchPreference(object : SwitchPreferenceModel {
+diff --git a/app/src/main/res/values/strings.xml b/app/src/main/res/values/strings.xml
+index 6f667a4..34b7ebb 100644
+--- a/app/src/main/res/values/strings.xml
++++ b/app/src/main/res/values/strings.xml
+@@ -117,6 +117,8 @@
+     <string name="pref_category_download_install">Download and installation</string>
+     <string name="menu_auto_delete_updates">Auto-delete updates</string>
+     <string name="menu_auto_delete_updates_summary">Remove downloaded updates after installation</string>
++    <string name="menu_force_kernel_update">Overwrite custom kernel</string>
++    <string name="menu_force_kernel_update_summary">Replace a custom kernel with the one from the update. Kernel root will be lost.</string>
+     <string name="menu_stream_updates">Stream online updates</string>
+     <string name="menu_stream_updates_summary">Install updates while downloading. Disable to save update packages for export.</string>
+     <string name="menu_delete_update">Delete</string>
+-- 
+2.56.0
+
