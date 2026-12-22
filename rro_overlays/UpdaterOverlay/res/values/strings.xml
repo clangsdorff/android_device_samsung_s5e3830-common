@@ -4,6 +4,6 @@
     SPDX-License-Identifier: Apache-2.0
 -->
 <resources>
-    <string name="updater_server_url" translatable="false">https://raw.githubusercontent.com/clangsdorff/ota/main/pixelos/{device}.json</string>
-    <string name="changelog_url" translatable="false">https://raw.githubusercontent.com/clangsdorff/ota/main/changelog/pixelos-{device}.md</string>
+    <string name="updater_server_url" translatable="false">https://raw.githubusercontent.com/s5e3830-dev/ota/main/pixelos/{device}.json</string>
+    <string name="changelog_url" translatable="false">https://raw.githubusercontent.com/s5e3830-dev/ota/main/changelog/pixelos-{device}.md</string>
 </resources>

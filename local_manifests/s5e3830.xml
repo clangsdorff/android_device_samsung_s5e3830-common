@@ -6,7 +6,7 @@
 <manifest>
 
   <remote  name="langsdorff"
-           fetch="https://github.com/clangsdorff" />
+           fetch="https://github.com/s5e3830-dev" />
 
   <remote  name="gitlab-tejas101k"
            fetch="https://gitlab.com/tejas101k" />
