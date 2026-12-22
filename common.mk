@@ -226,6 +226,16 @@ PRODUCT_COPY_FILES += \
 # OTA
 AB_OTA_UPDATER := false
 
+# Evolution X Updater: read update info from your own repo instead of Evolution-X/OTA.
+# Set your GitHub username here. Keep the final URL at 91 characters or less.
+OTA_GITHUB_USER ?= Prakash29-arch
+ifneq ($(OTA_GITHUB_USER),)
+PRODUCT_SYSTEM_EXT_PROPERTIES += \
+    evolution.updater.uri=https://raw.githubusercontent.com/$(OTA_GITHUB_USER)/Ota/main/builds/{device}.json
+else
+$(warning OTA_GITHUB_USER is empty, OTA will not point to your repo)
+endif
+
 # Overlays
 PRODUCT_PACKAGES += \
     ApertureOverlay \
