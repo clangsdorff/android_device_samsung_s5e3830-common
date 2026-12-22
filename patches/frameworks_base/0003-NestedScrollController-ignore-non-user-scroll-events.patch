@@ -1,7 +1,7 @@
-From ab4ba364defa82f3f41bbf3753ea3c4fc4e3b209 Mon Sep 17 00:00:00 2001
+From 36759c23f7ec1a5b8419c3d5243e06fcb8bc5652 Mon Sep 17 00:00:00 2001
 From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
 Date: Sun, 20 Dec 2026 02:33:15 +0000
-Subject: [PATCH 3/7] NestedScrollController: ignore non-user scroll events
+Subject: [PATCH 3/8] NestedScrollController: ignore non-user scroll events
 
 NestedScrollControllerNode holds outer swipes whenever a child consumes
 scroll in onPostScroll(), regardless of NestedScrollSource, and only

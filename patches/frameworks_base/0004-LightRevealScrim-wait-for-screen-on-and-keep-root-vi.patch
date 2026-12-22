@@ -1,7 +1,7 @@
-From 3c833115c1a8c6eef0cb1d5a20fcd8c9e55d4a6b Mon Sep 17 00:00:00 2001
+From c97e4fcc6579aa0279c0df0d9864a2038f9376cb Mon Sep 17 00:00:00 2001
 From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
 Date: Sun, 20 Dec 2026 05:46:00 +0300
-Subject: [PATCH 4/7] LightRevealScrim: wait for screen on and keep root
+Subject: [PATCH 4/8] LightRevealScrim: wait for screen on and keep root
  visible
 
 During fingerprint wake-and-unlock with SceneContainer enabled, two

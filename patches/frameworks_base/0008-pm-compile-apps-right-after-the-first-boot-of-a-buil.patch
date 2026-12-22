@@ -1,0 +1,206 @@
+From e7a8e91d393efb3a69d41b74cc9694e4c7d6e431 Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Tue, 22 Dec 2026 17:31:15 +0300
+Subject: [PATCH 8/8] pm: compile apps right after the first boot of a build
+
+The first boot of a build only verifies apps so that it stays short,
+and the scheduled background dexopt job waits for the device to be idle
+and charging. Until then apps run without their compiled code.
+
+Start the job once per build when boot completes, and show an ongoing
+notification until it is done. Notifications of the system uid can be
+swiped away even when they are ongoing, so exempt this one.
+
+Starting the job at boot is based on "always start
+BackgroundDexoptJob at boot" from GrapheneOS platform_art.
+
+Co-authored-by: Dmitry Muhomor <muhomor.dmitry@gmail.com>
+Assisted-by: LLM
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+---
+ core/res/res/values-tr/strings.xml            |  2 +
+ core/res/res/values/strings.xml               |  5 ++
+ core/res/res/values/symbols.xml               |  3 +
+ proto/src/system_messages.proto               |  6 +-
+ .../NotificationManagerService.java           |  4 +-
+ .../com/android/server/pm/DexOptHelper.java   | 59 +++++++++++++++++++
+ 6 files changed, 77 insertions(+), 2 deletions(-)
+
+diff --git a/core/res/res/values-tr/strings.xml b/core/res/res/values-tr/strings.xml
+index 567abaf..29444f8 100644
+--- a/core/res/res/values-tr/strings.xml
++++ b/core/res/res/values-tr/strings.xml
+@@ -2820,4 +2820,6 @@
+     <string name="pcc_egress_reminder_action_do_not_show_again" msgid="1855877441764827510">"Tekrar gösterme"</string>
+     <string name="cross_device_trust_title" msgid="1529536332528805913">"Cihazlar Arası Güven"</string>
+     <string name="cross_device_trust_summary" msgid="1056357265098044705">"Cihazlar arası güven aracısı"</string>
++    <string name="boot_dexopt_notification_title">"Uygulamalar optimize ediliyor"</string>
++    <string name="boot_dexopt_notification_text">"Bu işlem bitene kadar uygulamalar yavaş olabilir"</string>
+ </resources>
+diff --git a/core/res/res/values/strings.xml b/core/res/res/values/strings.xml
+index 013a08b..713d760 100644
+--- a/core/res/res/values/strings.xml
++++ b/core/res/res/values/strings.xml
+@@ -7556,4 +7556,9 @@
+     <string name="cross_device_trust_title">Cross-Device Trust</string>
+     <!-- Summary of CrossDeviceTrustAgentService. [CHAR LIMIT=NONE] -->
+     <string name="cross_device_trust_summary">Cross-device trust agent</string>
++
++    <!-- Title of the notification shown while apps are compiled after the first boot of a build. [CHAR LIMIT=NONE] -->
++    <string name="boot_dexopt_notification_title">Optimizing apps</string>
++    <!-- Text of the notification shown while apps are compiled after the first boot of a build. [CHAR LIMIT=NONE] -->
++    <string name="boot_dexopt_notification_text">Apps may be slower until this finishes</string>
+ </resources>
+diff --git a/core/res/res/values/symbols.xml b/core/res/res/values/symbols.xml
+index 3eb56bc..f5417be 100644
+--- a/core/res/res/values/symbols.xml
++++ b/core/res/res/values/symbols.xml
+@@ -6919,5 +6919,8 @@
+ 
+   <!-- Whether the device enables the Wear Activity Prewarming Service -->
+   <java-symbol type="bool" name="config_enableWearActivityPrewarmingService" />
++
++  <java-symbol type="string" name="boot_dexopt_notification_title" />
++  <java-symbol type="string" name="boot_dexopt_notification_text" />
+ </resources>
+ 
+diff --git a/proto/src/system_messages.proto b/proto/src/system_messages.proto
+index 6a2bbed..1c65172 100644
+--- a/proto/src/system_messages.proto
++++ b/proto/src/system_messages.proto
+@@ -325,7 +325,11 @@ message SystemMessage {
+     // NEXT AVAILABLE ID: 88
+     NOTE_ID_SIM_PROTECTION = 78;
+ 
+-    // NEXT AVAILABLE ID: 88
++    // Shown while apps are compiled after the first boot of a build.
++    // Package: android
++    NOTE_BOOT_DEXOPT = 88;
++
++    // NEXT AVAILABLE ID: 89
+     // ADD_NEW_IDS_ABOVE_THIS_LINE
+     // Legacy IDs with arbitrary values appear below
+     // Legacy IDs existed as stable non-conflicting constants prior to the O release
+diff --git a/services/core/java/com/android/server/notification/NotificationManagerService.java b/services/core/java/com/android/server/notification/NotificationManagerService.java
+index 93e18e1..33d037d 100644
+--- a/services/core/java/com/android/server/notification/NotificationManagerService.java
++++ b/services/core/java/com/android/server/notification/NotificationManagerService.java
+@@ -10410,7 +10410,9 @@ public class NotificationManagerService extends SystemService {
+                 || isDefaultSearchSelectorPackage(ai.packageName)
+                 || isDefaultAdservicesPackage(ai.packageName)
+                 || hasFlag(notification.flags, FLAG_COMPUTER_CONTROL)
+-                || isNotificationAttachedToComputerControlSession(id, tag, ai.packageName);
++                || isNotificationAttachedToComputerControlSession(id, tag, ai.packageName)
++                || (ai.uid == Process.SYSTEM_UID
++                        && id == SystemMessageProto.SystemMessage.NOTE_BOOT_DEXOPT);
+     }
+ 
+     /**
+diff --git a/services/core/java/com/android/server/pm/DexOptHelper.java b/services/core/java/com/android/server/pm/DexOptHelper.java
+index fa362da..717a850 100644
+--- a/services/core/java/com/android/server/pm/DexOptHelper.java
++++ b/services/core/java/com/android/server/pm/DexOptHelper.java
+@@ -30,6 +30,8 @@ import static com.android.server.pm.PackageManagerServiceUtils.getPackageManager
+ 
+ import android.annotation.NonNull;
+ import android.annotation.Nullable;
++import android.app.Notification;
++import android.app.NotificationManager;
+ import android.content.BroadcastReceiver;
+ import android.content.Context;
+ import android.content.Intent;
+@@ -39,17 +41,22 @@ import android.content.pm.Flags;
+ import android.content.pm.IPackageManagerNative;
+ import android.content.pm.IStagedApexObserver;
+ import android.content.pm.PackageManager;
++import android.os.Build;
+ import android.os.RemoteException;
+ import android.os.ServiceManager;
+ import android.os.SystemClock;
+ import android.os.SystemProperties;
+ import android.os.Trace;
++import android.os.UserHandle;
+ import android.text.TextUtils;
+ import android.util.ArraySet;
+ import android.util.Log;
+ import android.util.Slog;
+ import android.util.jar.StrictJarFile;
+ 
++import com.android.internal.R;
++import com.android.internal.messages.nano.SystemMessageProto.SystemMessage;
++import com.android.internal.notification.SystemNotificationChannels;
+ import com.android.internal.util.FrameworkStatsLog;
+ import com.android.internal.util.IndentingPrintWriter;
+ import com.android.server.LocalManagerRegistry;
+@@ -89,6 +96,8 @@ public final class DexOptHelper {
+             new ThreadPoolExecutor(1 /* corePoolSize */, 1 /* maximumPoolSize */,
+                     60 /* keepAliveTime */, TimeUnit.SECONDS, new LinkedBlockingQueue<Runnable>());
+ 
++    private static final String PROP_BOOT_DEXOPT_BUILD = "persist.sys.boot_dexopt_build";
++
+     private static boolean sArtManagerLocalIsInitialized = false;
+ 
+     private final PackageManagerService mPm;
+@@ -287,9 +296,59 @@ public final class DexOptHelper {
+             }
+         }, new IntentFilter(Intent.ACTION_LOCKED_BOOT_COMPLETED));
+ 
++        systemContext.registerReceiver(new BroadcastReceiver() {
++            @Override
++            public void onReceive(Context context, Intent intent) {
++                context.unregisterReceiver(this);
++                startBootDexopt(context, artManager);
++            }
++        }, new IntentFilter(Intent.ACTION_BOOT_COMPLETED));
++
+         StagedApexObserver.registerForStagedApexUpdates(artManager);
+     }
+ 
++    /**
++     * Runs the background dexopt job once per build, without waiting for the idle and charging
++     * constraints of the scheduled one. A cancelled run is started again on the next boot.
++     */
++    private static void startBootDexopt(
++            @NonNull Context context, @NonNull ArtManagerLocal artManager) {
++        String build = String.valueOf(Build.TIME);
++        if (build.equals(SystemProperties.get(PROP_BOOT_DEXOPT_BUILD))) {
++            return;
++        }
++
++        NotificationManager nm = context.getSystemService(NotificationManager.class);
++        Notification notification =
++                new Notification.Builder(context, SystemNotificationChannels.UPDATES)
++                        .setSmallIcon(R.drawable.ic_settings_24dp)
++                        .setContentTitle(context.getString(R.string.boot_dexopt_notification_title))
++                        .setContentText(context.getString(R.string.boot_dexopt_notification_text))
++                        .setOngoing(true)
++                        .setLocalOnly(true)
++                        .setProgress(0 /* max */, 0 /* progress */, true /* indeterminate */)
++                        .build();
++        nm.notifyAsUser(null /* tag */, SystemMessage.NOTE_BOOT_DEXOPT, notification,
++                UserHandle.ALL);
++
++        artManager.addDexoptDoneCallback(false /* onlyIncludeUpdates */, Runnable::run,
++                new ArtManagerLocal.DexoptDoneCallback() {
++                    @Override
++                    public void onDexoptDone(@NonNull DexoptResult result) {
++                        if (!result.getReason().equals(ReasonMapping.REASON_BG_DEXOPT)) {
++                            return;
++                        }
++                        artManager.removeDexoptDoneCallback(this);
++                        nm.cancelAsUser(null /* tag */, SystemMessage.NOTE_BOOT_DEXOPT,
++                                UserHandle.ALL);
++                        if (result.getFinalStatus() != DexoptResult.DEXOPT_CANCELLED) {
++                            SystemProperties.set(PROP_BOOT_DEXOPT_BUILD, build);
++                        }
++                    }
++                });
++        artManager.startBackgroundDexoptJob();
++    }
++
+     /**
+      * Returns true if an {@link ArtManagerLocal} instance has been created.
+      *
+-- 
+2.56.0
+

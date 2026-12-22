@@ -1,7 +1,7 @@
-From 033f86a72a43d9b98f6a8a6c53b898c9a3b5b341 Mon Sep 17 00:00:00 2001
+From 34635e9ef4fa9063b6251bf6c6c242d85bd77d29 Mon Sep 17 00:00:00 2001
 From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
 Date: Sun, 20 Dec 2026 13:32:09 +0000
-Subject: [PATCH 7/7] SystemUI: respect rounded_corner_content_padding in
+Subject: [PATCH 7/8] SystemUI: respect rounded_corner_content_padding in
  header
 
 ShadeHeader.Dimensions.MinHorizontalPadding only considered

@@ -12,4 +12,5 @@ Shared device tree for Samsung Galaxy A14 4G (`a14`), A13 4G (`a13`), and A12s (
 - Thomas Turner for the `hardware_samsung` radio HAL `RIL_ConvertToUTF8` and `onPhoneDied` patches
 - Saikrishna1504 (`QPR2-A17-Staging`) for the `build_blueprint` `remote_enabled` patch
 - fukiame for the `vendor_lineage` `adb_root` opt-out patch
+- GrapheneOS (`platform_art`, Dmitry Muhomor) for starting the background dexopt job at boot
 - crDroid Android for the `pocket-lock` feature (ported from `android_frameworks_base`), and the `android_device_huawei_ppa` tree for the `keep-large-clock` and `pocket-lock` feature patches
