@@ -1,7 +1,7 @@
 From 9b73c234bac778ffbdd6ec9ccce4ef9324c7cbe4 Mon Sep 17 00:00:00 2001
 From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
 Date: Sun, 20 Dec 2026 13:24:17 +0000
-Subject: [PATCH 6/8] NestedScrollController: reset lock on down and scope QS
+Subject: [PATCH 6/9] NestedScrollController: reset lock on down and scope QS
 
 Horizontal drags on the QS HorizontalPager or media carousel still
 trigger NestedScrollControllerNode with source=UserInput, and if a

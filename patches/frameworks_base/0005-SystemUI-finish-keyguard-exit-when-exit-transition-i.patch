@@ -1,7 +1,7 @@
 From 3a3570a0de6775b49d17a595421c172cdaa05df7 Mon Sep 17 00:00:00 2001
 From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
 Date: Sun, 20 Dec 2026 09:41:31 +0000
-Subject: [PATCH 5/8] SystemUI: finish keyguard exit when exit transition is
+Subject: [PATCH 5/9] SystemUI: finish keyguard exit when exit transition is
  skipped
 
 With SceneContainer enabled and legacy keyguard shell transitions,

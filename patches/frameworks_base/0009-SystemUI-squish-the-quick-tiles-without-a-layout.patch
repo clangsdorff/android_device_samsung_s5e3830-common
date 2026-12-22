@@ -1,0 +1,358 @@
+From de6aac919a0ea70319a3723171655a7b60ed4e86 Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 00:07:52 +0300
+Subject: [PATCH 9/9] SystemUI: squish the quick tiles without a layout
+
+The quick tiles are squished in an approach layout, so every frame of
+the shade opening or closing measures the whole grid again. On an
+Exynos 850 that is 9.2 ms of the main thread per frame on average, with
+the CPU already at its highest clock.
+
+Keep the tiles at full size in the layout and squish them with layer
+properties instead: clip each tile to the squished outline, move it up
+by what the rows above lost and center its content. The media player
+below follows the tiles. The result matches the old one to the pixel
+rounding.
+
+The full quick settings and media next to the tiles in landscape still
+use the layout.
+
+Assisted-by: LLM
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+---
+ .../qs/composefragment/QSFragmentCompose.kt   | 73 +++++++++++++------
+ .../panels/ui/compose/QuickQuickSettings.kt   | 17 +++++
+ .../ui/compose/infinitegrid/CommonTile.kt     | 14 +++-
+ .../ui/compose/infinitegrid/SquishTile.kt     | 38 ++++++++++
+ .../qs/panels/ui/compose/infinitegrid/Tile.kt | 16 +++-
+ 5 files changed, 130 insertions(+), 28 deletions(-)
+
+diff --git a/packages/SystemUI/src/com/android/systemui/qs/composefragment/QSFragmentCompose.kt b/packages/SystemUI/src/com/android/systemui/qs/composefragment/QSFragmentCompose.kt
+index 33e5bae..f9c1db3 100644
+--- a/packages/SystemUI/src/com/android/systemui/qs/composefragment/QSFragmentCompose.kt
++++ b/packages/SystemUI/src/com/android/systemui/qs/composefragment/QSFragmentCompose.kt
+@@ -86,6 +86,7 @@ import androidx.compose.ui.unit.IntRect
+ import androidx.compose.ui.unit.dp
+ import androidx.compose.ui.unit.lerp
+ import androidx.compose.ui.unit.round
++import androidx.compose.ui.util.fastMap
+ import androidx.compose.ui.util.fastRoundToInt
+ import androidx.compose.ui.viewinterop.AndroidView
+ import androidx.lifecycle.Lifecycle
+@@ -146,6 +147,8 @@ import com.android.systemui.qs.panels.shared.model.QSFragmentComposeClippingTabl
+ import com.android.systemui.qs.panels.ui.compose.EditMode
+ import com.android.systemui.qs.panels.ui.compose.QuickQuickSettings
+ import com.android.systemui.qs.panels.ui.compose.TileGrid
++import com.android.systemui.qs.panels.ui.compose.gridRows
++import com.android.systemui.qs.panels.ui.compose.infinitegrid.CommonTileDefaults.TileHeight
+ import com.android.systemui.qs.shared.ui.QuickSettings.Elements
+ import com.android.systemui.qs.ui.composable.QuickSettingsShade
+ import com.android.systemui.qs.ui.composable.QuickSettingsShade.systemGestureExclusionInShade
+@@ -684,6 +687,9 @@ constructor(
+         val squishiness by
+             viewModel.quickQuickSettingsViewModel.squishinessViewModel.squishiness
+                 .collectAsStateWithLifecycle()
++        // In a row, the squished tiles are centered next to the media, which needs a layout
++        val squishInDraw = !viewModel.qqsMediaInRow
++        val layoutSquishiness = { if (squishInDraw) 1f else squishiness }
+ 
+         Column(modifier = modifier.sysuiResTag(ResIdTags.quickQsPanel)) {
+             Box(
+@@ -697,16 +703,20 @@ constructor(
+                                 leftFromRoot + coordinates.size.width,
+                                 topFromRoot + coordinates.size.height,
+                             )
+-                            if (squishiness == 1f) {
++                            if (layoutSquishiness() == 1f) {
+                                 viewModel.qqsHeight = coordinates.size.height
+                             }
+                         }
++                        // Also called while the shade is collapsed, when nothing is placed
++                        .thenIf(squishInDraw) {
++                            Modifier.onSizeChanged { viewModel.qqsHeight = it.height }
++                        }
+                         // Use an approach layout to determien the height without squishiness, as
+                         // that's the value that NPVC and QuickSettingsController care about
+                         // (measured height).
+-                        .approachLayout(isMeasurementApproachInProgress = { squishiness < 1f }) {
+-                            measurable,
+-                            constraints ->
++                        .approachLayout(
++                            isMeasurementApproachInProgress = { layoutSquishiness() < 1f }
++                        ) { measurable, constraints ->
+                             viewModel.qqsHeight = lookaheadSize.height
+                             val placeable = measurable.measure(constraints)
+                             layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+@@ -730,31 +740,46 @@ constructor(
+                         QuickQuickSettings(
+                             viewModel = viewModel.quickQuickSettingsViewModel,
+                             listening = isListening,
++                            squishInDraw = squishInDraw,
+                         )
+                     }
+                 val Media =
+                     @Composable {
+                         if (viewModel.qqsMediaVisible) {
+-                            MediaObject(
+-                                // In order to have stable constraints passed to the AndroidView
+-                                // during expansion (available height changing due to squishiness),
+-                                // We always allow the media here to be as tall as it wants.
+-                                // (b/383085298)
+-                                modifier = Modifier.requiredHeightIn(max = Dp.Infinity),
+-                                mediaHost = viewModel.qqsMediaHost,
+-                                mediaPresentationStyle =
+-                                    if (viewModel.qqsMediaInRow) {
+-                                        MediaPresentationStyle.Compressed
+-                                    } else {
+-                                        MediaPresentationStyle.Default
+-                                    },
+-                                onSwipeToDismiss = viewModel::onMediaSwipeToDismiss,
+-                                mediaViewModelFactory = viewModel.mediaViewModelFactory,
+-                                behavior = viewModel.qqsMediaUiBehavior,
+-                                visible = isListening,
+-                                location = Media.Location.SHADE,
+-                                expansion = { viewModel.expansionState.progress },
+-                            )
++                            val tiles = viewModel.quickQuickSettingsViewModel
++                            val rows =
++                                gridRows(tiles.tileViewModels.fastMap { it.width }, tiles.columns)
++                            val tilesHeight = TileHeight * ((rows.lastOrNull() ?: -1) + 1)
++                            // Follow the bottom of the squished tiles
++                            Box(
++                                Modifier.thenIf(squishInDraw) {
++                                    Modifier.graphicsLayer {
++                                        translationY = tilesHeight.toPx() * (squishiness - 1f)
++                                    }
++                                }
++                            ) {
++                                MediaObject(
++                                    // In order to have stable constraints passed to the AndroidView
++                                    // during expansion (available height changing due to
++                                    // squishiness), We always allow the media here to be as tall
++                                    // as it wants.
++                                    // (b/383085298)
++                                    modifier = Modifier.requiredHeightIn(max = Dp.Infinity),
++                                    mediaHost = viewModel.qqsMediaHost,
++                                    mediaPresentationStyle =
++                                        if (viewModel.qqsMediaInRow) {
++                                            MediaPresentationStyle.Compressed
++                                        } else {
++                                            MediaPresentationStyle.Default
++                                        },
++                                    onSwipeToDismiss = viewModel::onMediaSwipeToDismiss,
++                                    mediaViewModelFactory = viewModel.mediaViewModelFactory,
++                                    behavior = viewModel.qqsMediaUiBehavior,
++                                    visible = isListening,
++                                    location = Media.Location.SHADE,
++                                    expansion = { viewModel.expansionState.progress },
++                                )
++                            }
+                         }
+                     }
+ 
+diff --git a/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/QuickQuickSettings.kt b/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/QuickQuickSettings.kt
+index 286be22..8af4179 100644
+--- a/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/QuickQuickSettings.kt
++++ b/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/QuickQuickSettings.kt
+@@ -42,6 +42,7 @@ fun ContentScope.QuickQuickSettings(
+     modifier: Modifier = Modifier,
+     listening: () -> Boolean,
+     enableRevealEffect: Boolean = false,
++    squishInDraw: Boolean = false,
+ ) {
+     val columns = viewModel.columns
+     val sizedTiles = viewModel.tileViewModels
+@@ -55,6 +56,7 @@ fun ContentScope.QuickQuickSettings(
+         val bounceables =
+             remember(sizedTiles) { List(sizedTiles.size) { BounceableTileViewModel() } }
+         val spans by remember(sizedTiles) { derivedStateOf { sizedTiles.fastMap { it.width } } }
++        val rows = remember(spans, columns) { gridRows(spans, columns) }
+         VerticalSpannedGrid(
+             columns = columns,
+             columnSpacing = dimensionResource(R.dimen.qs_tile_margin_horizontal),
+@@ -84,6 +86,7 @@ fun ContentScope.QuickQuickSettings(
+                     detailsViewModel = null,
+                     isVisible = listening,
+                     enableRevealEffect = enableRevealEffect,
++                    squishRow = if (squishInDraw) rows[spanIndex] else null,
+                 )
+             }
+         }
+@@ -91,3 +94,17 @@ fun ContentScope.QuickQuickSettings(
+ 
+     TileListener(tiles, listening)
+ }
++
++/** The row [VerticalSpannedGrid] puts each of the [spans] in. */
++fun gridRows(spans: List<Int>, columns: Int): List<Int> {
++    var row = 0
++    var column = 0
++    return spans.fastMap { span ->
++        if (column + span > columns) {
++            row++
++            column = 0
++        }
++        column += span
++        row
++    }
++}
+diff --git a/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/infinitegrid/CommonTile.kt b/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/infinitegrid/CommonTile.kt
+index f94045b..372dd5c 100644
+--- a/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/infinitegrid/CommonTile.kt
++++ b/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/infinitegrid/CommonTile.kt
+@@ -60,6 +60,8 @@ import androidx.compose.ui.Modifier
+ import androidx.compose.ui.draw.clip
+ import androidx.compose.ui.draw.drawBehind
+ import androidx.compose.ui.draw.paint
++import androidx.compose.ui.geometry.Offset
++import androidx.compose.ui.geometry.Size
+ import androidx.compose.ui.graphics.Color
+ import androidx.compose.ui.graphics.ColorFilter
+ import androidx.compose.ui.graphics.ColorProducer
+@@ -121,6 +123,7 @@ fun LargeTileContent(
+     colors: TileColors,
+     squishiness: () -> Float,
+     modifier: Modifier = Modifier,
++    squishInDraw: Boolean = false,
+     isVisible: () -> Boolean = { true },
+     accessibilityUiState: AccessibilityUiState? = null,
+     iconShape: RoundedCornerShape = RoundedCornerShape(CommonTileDefaults.InactiveIconCornerRadius),
+@@ -146,9 +149,16 @@ fun LargeTileContent(
+             modifier =
+                 Modifier.size(CommonTileDefaults.ToggleTargetSize).thenIf(isDualTarget) {
+                     Modifier.clip(iconShape)
+-                        .drawBehind { drawRect(animatedBackgroundColor) }
++                        .drawBehind {
++                            val height = size.height * if (squishInDraw) squishiness() else 1f
++                            drawRect(
++                                color = animatedBackgroundColor,
++                                topLeft = Offset(0f, (size.height - height) / 2f),
++                                size = Size(size.width, height),
++                            )
++                        }
+                         // apply the squish effect after the bg is drawn
+-                        .verticalSquish(squishiness)
++                        .thenIf(!squishInDraw) { Modifier.verticalSquish(squishiness) }
+                         .combinedClickable(
+                             onClick = toggleClick!!,
+                             onLongClick = onLongClick,
+diff --git a/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/infinitegrid/SquishTile.kt b/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/infinitegrid/SquishTile.kt
+index e2a3d58..4e1c661 100644
+--- a/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/infinitegrid/SquishTile.kt
++++ b/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/infinitegrid/SquishTile.kt
+@@ -17,7 +17,13 @@
+ package com.android.systemui.qs.panels.ui.compose.infinitegrid
+ 
+ import androidx.compose.ui.Modifier
++import androidx.compose.ui.geometry.Size
++import androidx.compose.ui.graphics.Outline
++import androidx.compose.ui.graphics.Shape
++import androidx.compose.ui.graphics.graphicsLayer
+ import androidx.compose.ui.layout.approachLayout
++import androidx.compose.ui.unit.Density
++import androidx.compose.ui.unit.LayoutDirection
+ import kotlin.math.roundToInt
+ 
+ /**
+@@ -56,3 +62,35 @@ fun Modifier.verticalSquish(squishiness: () -> Float): Modifier {
+         },
+     )
+ }
++
++/**
++ * Same effect as clipping to [tileShape] and using [verticalSquish], for a tile in the given [row]
++ * of a grid where every row is as tall as the tile.
++ *
++ * The tile keeps its full size in the layout, so a new [squishiness] only updates the layers and
++ * does not measure the grid again.
++ */
++fun Modifier.verticalSquishInDraw(
++    squishiness: () -> Float,
++    row: Int,
++    tileShape: Shape,
++): Modifier {
++    return graphicsLayer {
++            val value = squishiness()
++            translationY = -row * size.height * (1f - value)
++            shape = if (value == 1f) tileShape else SquishedShape(tileShape, value)
++            clip = true
++        }
++        .graphicsLayer { translationY = size.height * (squishiness() - 1f) / 2f }
++}
++
++private data class SquishedShape(val shape: Shape, val squishiness: Float) : Shape {
++    override fun createOutline(
++        size: Size,
++        layoutDirection: LayoutDirection,
++        density: Density,
++    ): Outline {
++        val squishedSize = size.copy(height = size.height * squishiness)
++        return shape.createOutline(squishedSize, layoutDirection, density)
++    }
++}
+diff --git a/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/infinitegrid/Tile.kt b/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/infinitegrid/Tile.kt
+index 8d2851f..8bf85d3 100644
+--- a/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/infinitegrid/Tile.kt
++++ b/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/infinitegrid/Tile.kt
+@@ -137,6 +137,8 @@ private val TileViewModel.traceName
+  * @param detailsViewModel An optional [DetailsViewModel] used to handle navigation to a detailed
+  *   view when a tile is clicked, if applicable.
+  * @param enableRevealEffect If `true`, the tiles will animate using the reveal animation.
++ * @param squishRow The grid row of the tile, to squish it when drawing. If `null`, it is squished in
++ *   the layout.
+  */
+ @Composable
+ fun ContentScope.Tile(
+@@ -151,6 +153,7 @@ fun ContentScope.Tile(
+     requestToggleTextFeedback: (TileSpec) -> Unit = {},
+     detailsViewModel: DetailsViewModel?,
+     enableRevealEffect: Boolean = false,
++    squishRow: Int? = null,
+ ) {
+     trace(tile.traceName) {
+         val currentBounceableInfo by rememberUpdatedState(bounceableInfo)
+@@ -231,6 +234,7 @@ fun ContentScope.Tile(
+                 color = { animatedColor },
+                 shape = tileShape,
+                 squishiness = squishiness,
++                squishRow = squishRow,
+                 hapticsViewModel = hapticsViewModel.takeIf { hasLongClickEffect },
+                 modifier =
+                     modifier
+@@ -353,6 +357,7 @@ fun ContentScope.Tile(
+                             onLongClick = longClick,
+                             accessibilityUiState = uiState.accessibilityUiState,
+                             squishiness = squishiness,
++                            squishInDraw = squishRow != null,
+                             isVisible = isVisible,
+                             textScale = { currentBounceableInfo.bounceable.textBounceScale },
+                             modifier =
+@@ -373,6 +378,7 @@ private fun TileExpandable(
+     color: () -> Color,
+     shape: Shape,
+     squishiness: () -> Float,
++    squishRow: Int?,
+     hapticsViewModel: TileHapticsViewModel?,
+     modifier: Modifier = Modifier,
+     content: @Composable (Expandable) -> Unit,
+@@ -382,9 +388,15 @@ private fun TileExpandable(
+         controller = rememberExpandableController(color = color, shape = shape),
+         modifier =
+             modifier
+-                .clip(shape)
++                .thenIf(squishRow == null) { Modifier.clip(shape) }
+                 .motionTestValues { squishiness() exportAs TileMotionTestKeys.Squishness }
+-                .verticalSquish(squishiness),
++                .then(
++                    if (squishRow == null) {
++                        Modifier.verticalSquish(squishiness)
++                    } else {
++                        Modifier.verticalSquishInDraw(squishiness, squishRow, shape)
++                    }
++                ),
+         useModifierBasedImplementation = true,
+     ) {
+         content(hapticsViewModel?.createStateAwareExpandable(it) ?: it)
+-- 
+2.56.0
+
