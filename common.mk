@@ -226,6 +226,10 @@ PRODUCT_COPY_FILES += \
 # OTA
 AB_OTA_UPDATER := false
 
+PRODUCT_SYSTEM_EXT_PROPERTIES += \
+    evolution.updater.uri=https://raw.githubusercontent.com/Prakash29-arch/Ota/main/builds/{device}.json
+
+
 # Overlays
 PRODUCT_PACKAGES += \
     ApertureOverlay \
