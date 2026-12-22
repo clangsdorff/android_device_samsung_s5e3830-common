@@ -224,9 +224,7 @@ PRODUCT_PACKAGES += \
     UpdaterOverlay
 
 PRODUCT_PRODUCT_PROPERTIES += \
-    net.pixelos.build_type=unofficial
-
-PRODUCT_VENDOR_PROPERTIES += \
+    net.pixelos.build_type=unofficial \
     persist.vendor.recovery_update=true
 
 # Overlays
