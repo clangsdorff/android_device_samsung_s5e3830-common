@@ -56,10 +56,18 @@ TARGET_EXCLUDE_LOS_EXTRA_CLI_UTILS := true
 MISTOS_MAINTAINER := Firezine
 
 $(call inherit-product, $(SRC_TARGET_DIR)/product/generic_system.mk)
-$(call inherit-product, vendor/mist/config/common_full_phone.mk)
+# MistOS GApps (MINI), Pixel Launcher, blur off
+WITH_GMS := true
+TARGET_USES_MINI_GAPPS := true
+TARGET_DEFAULT_PIXEL_LAUNCHER := true
+TARGET_ENABLE_BLUR := false
 
-# GApps
-$(call inherit-product-if-exists, vendor/gapps/arm64/arm64-vendor.mk)
+# Mist vendor config first, then the other vendor configs
+ifneq ($(wildcard vendor/mist/config/common_full_phone.mk),)
+$(call inherit-product, vendor/mist/config/common_full_phone.mk)
+else
+$(call inherit-product, vendor/lineage/config/common_full_phone.mk)
+endif
 
 # Product identity
 PRODUCT_BRAND := samsung
