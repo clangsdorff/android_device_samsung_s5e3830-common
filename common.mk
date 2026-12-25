@@ -53,10 +53,13 @@ TARGET_EXCLUDES_AUDIOFX := true
 TARGET_EXCLUDE_LOS_EXTRA_CLI_UTILS := true
 
 $(call inherit-product, $(SRC_TARGET_DIR)/product/generic_system.mk)
-$(call inherit-product, vendor/lineage/config/common_full_phone.mk)
+# GApps (MINI), Pixel Launcher, blur on
+WITH_GMS := true
+TARGET_USES_MINI_GAPPS := true
+TARGET_DEFAULT_PIXEL_LAUNCHER := true
+TARGET_ENABLE_BLUR := true
 
-# GApps
-$(call inherit-product-if-exists, vendor/gapps/arm64/arm64-vendor.mk)
+$(call inherit-product, vendor/lineage/config/common_full_phone.mk)
 
 # Product identity
 PRODUCT_BRAND := samsung
@@ -125,6 +128,11 @@ PRODUCT_PACKAGES += \
 PRODUCT_VENDOR_PROPERTIES += \
     media.c2.hal.selection=aidl
 
+# Background blur
+PRODUCT_VENDOR_PROPERTIES += \
+    ro.surface_flinger.supports_background_blur=1 \
+    ro.sf.blurs_are_expensive=1
+
 # Display
 TARGET_SCREEN_HEIGHT := 2408
 TARGET_SCREEN_WIDTH := 1080
@@ -176,9 +184,6 @@ $(call soong_config_set,lineage_health,charging_control_charging_path,/sys/class
 $(call soong_config_set,lineage_health,charging_control_charging_enabled,0)
 $(call soong_config_set,lineage_health,charging_control_charging_disabled,1)
 $(call soong_config_set_bool,lineage_health,charging_control_supports_bypass,false)
-$(call soong_config_set,lineage_health,fast_charge_node,/sys/class/sec/switch/afc_disable)
-$(call soong_config_set,lineage_health,fast_charge_value_none,1)
-$(call soong_config_set,lineage_health,fast_charge_value_fast_charge,0)
 
 # Init
 PRODUCT_PACKAGES += \
@@ -218,6 +223,16 @@ PRODUCT_COPY_FILES += \
 # OTA
 AB_OTA_UPDATER := false
 
+# Evolution X Updater: read update info from your own repo instead of Evolution-X/OTA.
+# Set your GitHub username here. Keep the final URL at 91 characters or less.
+OTA_GITHUB_USER ?= Prakash29-arch
+ifneq ($(OTA_GITHUB_USER),)
+PRODUCT_SYSTEM_EXT_PROPERTIES += \
+    evolution.updater.uri=https://raw.githubusercontent.com/$(OTA_GITHUB_USER)/Ota/main/builds/{device}.json
+else
+$(warning OTA_GITHUB_USER is empty, OTA will not point to your repo)
+endif
+
 # Overlays
 PRODUCT_PACKAGES += \
     ApertureOverlay \
@@ -252,6 +267,7 @@ PRODUCT_COPY_FILES += \
         android.hardware.sensor.proximity.xml \
         android.hardware.sensor.stepcounter.xml \
         android.hardware.sensor.stepdetector.xml \
+        android.hardware.telephony.ims.xml \
         android.hardware.telephony.satellite.xml \
         android.hardware.touchscreen.multitouch.jazzhand.xml \
         android.hardware.usb.accessory.xml \

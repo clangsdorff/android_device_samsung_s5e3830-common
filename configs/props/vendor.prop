@@ -61,6 +61,12 @@ ro.telephony.default_network=9,9
 ro.radio.noril=no
 ro.telephony.default_cdma_sub=0
 ro.vendor.epdg.support=true
+persist.dbg.ims_volte_enable=1
+persist.dbg.volte_avail_ovr=1
+persist.dbg.vt_avail_ovr=1
+persist.dbg.wfc_avail_ovr=1
+ro.ril.enable.amr.wideband=1
+persist.vendor.ims.evs.bandwidth=swb
 ro.camera.disableJpegR=true
 persist.sys.sf.color_saturation=1.0
 ro.surface_flinger.enable_frame_rate_override=false
@@ -121,9 +127,6 @@ ro.vendor.nfc.info.antposY=34.5
 ro.vendor.nfc.info.deviceWidth=78.0
 ro.vendor.nfc.info.deviceHeight=167.7
 ro.vendor.nfc.info.deviceFoldable=false
-
-# Power
-vendor.powerhal.interaction.min=650
 
 # Bluetooth
 bluetooth.device.class_of_device=90,2,12

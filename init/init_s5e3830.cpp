@@ -23,6 +23,10 @@ std::vector<string> ro_props_default_source_order = {
     "system.",
     "system_ext.",
     "vendor.",
+    "bootimage.",
+    "odm_dlkm.",
+    "system_dlkm.",
+    "vendor_dlkm.",
 };
 
 void property_override(string prop, string value) {
@@ -80,13 +84,15 @@ void vendor_load_properties() {
         property_override("ro.vendor.nfc.enabled", "1");
     }
 
-    // The A13 and A12s ports keep the A14 identity
+    // A135x is identified as A13, the A12s port keeps the A14 identity
     string bootloader = GetProperty("ro.boot.bootloader", "");
     if (bootloader.rfind("A135", 0) == 0 || bootloader.rfind("A127", 0) == 0) {
-        set_ro_build_prop("model", "SM-A145F");
-        set_ro_build_prop("device", "a14");
-        set_ro_build_prop("name", "a14nsxx");
-        property_override("ro.build.product", "a14");
+        bool is_a13 = bootloader.rfind("A135", 0) == 0;
+        string device = is_a13 ? "a13" : "a14";
+        set_ro_build_prop("model", is_a13 ? "SM-A135F" : "SM-A145F");
+        set_ro_build_prop("device", device);
+        set_ro_build_prop("name", is_a13 ? "a13nsxx" : "a14nsxx");
+        property_override("ro.build.product", device);
     } else {
         model = GetProperty("ro.boot.product.model", "");
         if (model.empty()) {
